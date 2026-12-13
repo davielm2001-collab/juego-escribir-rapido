@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Juego en español para aprender a escribir rápido, con lluvia de palabras, carrera, contrarreloj, entrenamiento y ranking compartido.">
+<title>Escribe rápido</title>
+<style>
+:root{
+  --paper:#eef1f4; --white:#fbfcfd; --ink:#182433; --muted:#5d6b7a;
+  --indigo:#244a73; --indigo2:#173653; --red:#c93a32; --line:#d3dbe2;
+  --soft:#e2e9f0; --green:#24735c; --shadow:0 18px 45px rgba(24,36,51,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-system,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(201,58,50,.45);outline-offset:3px}
+.wrap{width:min(1120px,100% - 32px);margin:0 auto}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);padding:6px 0;font-weight:750;letter-spacing:-.02em;font-size:19px}
+.sun{width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:white;font-family:Georgia,serif;font-size:15px}
+.navbtn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700}
+.navbtn:hover{background:var(--ink);color:white}
+main{padding:42px 0 56px}
+.hero{position:relative;overflow:hidden;background:var(--indigo2);color:white;border-radius:28px;padding:52px 56px 46px;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:var(--red);right:-70px;top:-120px;opacity:.96}
+.hero:before{content:"速く、正確に";position:absolute;right:38px;bottom:28px;z-index:2;writing-mode:vertical-rl;letter-spacing:.35em;color:rgba(255,255,255,.72);font-family:Georgia,serif}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(48px,7vw,82px);line-height:.95;letter-spacing:-.045em;margin:0;max-width:650px}
+.hero p{font-size:19px;line-height:1.55;color:#d8e2ec;max-width:590px;margin:22px 0 0}
+.setting{margin-top:30px;display:inline-flex;align-items:center;gap:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);padding:11px 15px;border-radius:999px}
+.setting input{width:19px;height:19px;accent-color:var(--red)}
+.setting small{display:block;color:#b9c8d7;margin-top:1px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.mode{text-align:left;border:1px solid var(--line);background:var(--white);border-radius:22px;padding:26px;display:grid;grid-template-columns:58px 1fr auto;gap:18px;align-items:center;color:var(--ink);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.mode:hover{transform:translateY(-3px);border-color:#aebdcb;box-shadow:var(--shadow)}
+.glyph{width:58px;height:58px;border-radius:17px;background:var(--soft);color:var(--indigo);display:grid;place-items:center;font-family:Georgia,serif;font-size:28px}
+.mode h2{margin:0 0 6px;font-size:22px;letter-spacing:-.025em}
+.mode p{margin:0;color:var(--muted);line-height:1.45}
+.arrow{font-size:24px;color:var(--red)}
+.home-note{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:18px;color:var(--muted);line-height:1.5}
+.primary{border:0;background:var(--red);color:white;border-radius:999px;padding:13px 20px;font-weight:800;white-space:nowrap}
+.primary:hover{background:#ad2f29}
+.primary:disabled{background:#9aa7b4;cursor:not-allowed}
+.secondary{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:999px;padding:12px 18px;font-weight:750}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:var(--shadow)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.back{border:0;background:none;color:var(--indigo);font-weight:800;padding:8px 0}
+.title{margin:0;font-family:Georgia,serif;font-size:38px;font-weight:500;letter-spacing:-.035em}
+.subtitle{color:var(--muted);line-height:1.55;margin:8px 0 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.stat{background:var(--soft);border-radius:14px;padding:9px 13px;min-width:92px}
+.stat b{display:block;font-size:20px;line-height:1}
+.stat span{font-size:12px;color:var(--muted)}
+.typebox{width:100%;border:2px solid var(--indigo);border-radius:16px;padding:15px 17px;font-size:18px;background:white;color:var(--ink);margin-top:18px}
+.typebox::placeholder{color:#8492a1}
+.hint{color:var(--muted);font-size:14px;margin:9px 2px 0;line-height:1.45}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+.choices.lessons{grid-template-columns:1fr 1fr}
+.choice{border:1px solid var(--line);background:white;border-radius:18px;padding:22px;text-align:left;color:var(--ink)}
+.choice:hover{border-color:var(--indigo)}
+.choice b{font-size:21px;display:block;margin-bottom:6px}
+.choice span{color:var(--muted);line-height:1.45}
+.rain{position:relative;height:440px;overflow:hidden;border-radius:20px;background:linear-gradient(#dfe8f0,#f7f9fb);border:1px solid var(--line)}
+.rain:before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(201,58,50,.16);right:36px;top:28px}
+.fall{position:absolute;transform:translateX(-50%);background:white;border:1px solid #c4d0dc;color:var(--muted);padding:8px 13px;border-radius:999px;font-size:20px;font-weight:700;white-space:nowrap;box-shadow:0 7px 18px rgba(24,36,51,.08)}
+.fall.target{border-color:var(--red);color:var(--ink);box-shadow:0 9px 24px rgba(201,58,50,.18)}
+.fall .done,.word .done,.race-text .done{color:var(--indigo)}
+.fall .current,.word .current,.race-text .current{background:#f3d5d2;border-radius:4px}
+.deadline{position:absolute;left:18px;right:18px;bottom:38px;border-top:2px dashed var(--red);color:var(--red);font-size:12px;font-weight:800;padding-top:5px}
+.lives{color:var(--red);letter-spacing:.12em}
+.track{display:grid;gap:10px;margin:8px 0 26px}
+.lane{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.lane-name{font-weight:800}
+.road{position:relative;height:48px;border-radius:12px;background:#d9e1e9;overflow:hidden}
+.road:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.9)}
+.finish{position:absolute;right:10px;top:0;bottom:0;width:8px;background:repeating-conic-gradient(var(--ink) 0 25%,white 0 50%) 0 0/8px 8px;z-index:1}
+.car{position:absolute;z-index:2;left:0;top:12px;width:52px;height:22px;border-radius:12px 16px 7px 7px;background:var(--car);transition:left .12s linear}
+.car:before{content:"";position:absolute;left:13px;top:-8px;width:24px;height:13px;border-radius:10px 12px 2px 2px;background:var(--car)}
+.car:after{content:"";position:absolute;left:7px;right:7px;bottom:-6px;height:11px;background:radial-gradient(circle at 6px 5px,#182433 5px,transparent 6px),radial-gradient(circle at calc(100% - 6px) 5px,#182433 5px,transparent 6px)}
+.race-text{white-space:pre-wrap;overflow-wrap:break-word;font-family:Georgia,serif;font-size:clamp(24px,3.4vw,34px);line-height:1.65;letter-spacing:.01em;background:#f3f6f8;border-radius:20px;padding:26px}
+.big-word{text-align:center;padding:34px 12px 24px}
+.word{font-family:Georgia,serif;font-size:clamp(46px,8vw,76px);letter-spacing:.015em;line-height:1.1;overflow-wrap:anywhere}
+.next-words{color:var(--muted);font-size:19px;margin-top:18px;min-height:28px}
+.progress{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:18px 0}
+.progress i{display:block;height:100%;background:var(--red);width:0;transition:width .15s}
+.keyboard{display:grid;gap:7px;max-width:760px;margin:24px auto 4px}
+.krow{display:flex;justify-content:center;gap:7px}
+.key{min-width:0;flex:1;max-width:62px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-bottom-width:3px;background:white;border-radius:10px;font-weight:750;text-transform:uppercase}
+.key.active{background:var(--red);border-color:var(--red);color:white;transform:translateY(2px)}
+.finger{text-align:center;color:var(--indigo);font-weight:800;margin-top:14px;min-height:24px}
+.result{text-align:center;padding:18px 0 4px}
+.result .mark{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--red);color:white;display:grid;place-items:center;font-family:Georgia,serif;font-size:34px}
+.result h2{font-family:Georgia,serif;font-size:44px;font-weight:500;letter-spacing:-.04em;margin:0}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:680px;margin:28px auto}
+.result-grid div{background:#f1f4f7;border-radius:18px;padding:20px 10px}
+.result-grid b{font-size:30px;display:block}
+.result-grid span{color:var(--muted);font-size:13px}
+.save{max-width:620px;margin:24px auto 0;text-align:left;border-top:1px solid var(--line);padding-top:24px}
+.save label{font-weight:800;display:block;margin-bottom:8px}
+.save-row{display:flex;gap:10px}
+.save input{flex:1;min-width:0;border:1px solid #aebdcb;border-radius:999px;padding:12px 17px;background:white}
+.status{min-height:24px;color:var(--muted);line-height:1.45;margin:12px 0 0}
+.status.ok{color:var(--green);font-weight:750}
+.status.bad{color:var(--red);font-weight:750}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 18px}
+.tab{border:1px solid var(--line);background:white;border-radius:999px;padding:10px 15px;font-weight:750;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--indigo);color:white;border-color:var(--indigo)}
+.rank-list{display:grid;gap:8px}
+.rank-row{display:grid;grid-template-columns:52px 1fr auto auto;gap:16px;align-items:center;padding:15px 17px;border:1px solid var(--line);border-radius:16px;background:white}
+.rank-row:first-child{border-color:#e2aaa5;background:#fff7f6}
+.place{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:850}
+.rank-row:first-child .place{background:var(--red);color:white}
+.nick{font-weight:850;overflow-wrap:anywhere}
+.score{text-align:right}.score b{display:block;font-size:19px}.score span{font-size:12px;color:var(--muted)}
+.empty{text-align:center;padding:48px 20px;border:1px dashed #aebdcb;border-radius:20px;color:var(--muted);line-height:1.55}
+.empty b{display:block;color:var(--ink);font-family:Georgia,serif;font-size:28px;font-weight:500;margin-bottom:8px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:14px}
+@media(max-width:760px){
+  .wrap{width:calc(100% - 24px)} main{padding-top:18px}
+  .hero{padding:38px 24px 34px;border-radius:24px}.hero:after{width:210px;height:210px;right:-95px;top:-85px}.hero:before{display:none}
+  .hero p{font-size:17px}.modes{grid-template-columns:1fr}.mode{padding:20px;grid-template-columns:50px 1fr}.glyph{width:50px;height:50px}.arrow{display:none}
+  .home-note{align-items:flex-start;flex-direction:column}.panel{padding:20px;border-radius:22px}.topbar{align-items:flex-start;flex-direction:column}.stats{justify-content:flex-start}
+  .choices,.choices.lessons{grid-template-columns:1fr}.rain{height:410px}.lane{grid-template-columns:58px 1fr}.race-text{padding:20px}
+  .result-grid{grid-template-columns:1fr 1fr 1fr;gap:7px}.result-grid b{font-size:22px}.save-row{flex-direction:column}.save-row .primary{width:100%}
+  .rank-row{grid-template-columns:42px 1fr auto;gap:10px}.rank-row .accuracy{display:none}.key{height:42px;border-radius:8px;font-size:13px}.krow{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="brand" id="brand" type="button"><span class="sun">速</span> Escribe rápido</button>
+    <button class="navbtn" id="navRanking" type="button">Ranking</button>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <footer>Palabras en español, sin cuentas. Para el ranking solo hace falta un apodo.</footer>
+</div>
+<script>
+"use strict";
+const SUPABASE_URL="https://lxwdemhbaqdaprdwofml.supabase.co";
+const SUPABASE_PUBLIC_KEY="sb_publishable_SXooTZ8aV7AY7v2qh3X6ig_0veBpmdQ";
+const app=document.querySelector("#app");
+const MODES={lluvia:"Lluvia de palabras",carrera:"Carrera de coches",contrarreloj:"Contrarreloj",entrenamiento:"Entrenamiento"};
+const WORDS=["canción","camino","ventana","mariposa","biblioteca","mañana","jardín","puente","cuaderno","relámpago","nube","farola","mercado","silencio","brújula","playa","montaña","cuadro","zapato","árbol","luna","viento","cuesta","río","piedra","viaje","historia","música","tiempo","palabra","teclado","familia","cielo","barco","isla","camisa","llave","corazón","juego","rápido","escuela","trabajo","pantalla","amanecer","estrella","carretera","bicicleta","horizonte","sendero","cosecha","murmullo","aventura","planeta","guitarra","sombra","verano","invierno","primavera","otoño","desayuno","cafetería","paraguas","espejo","lámpara","teléfono","ordenador","memoria","paciencia","práctica","velocidad","precisión","movimiento","equilibrio","constancia","curiosidad","imaginación","descubrimiento","aprendizaje","concentración"];
+const RACE_TEXTS=[
+"la canción de la mañana cruzó la ventana y el camino se llenó de luz mientras las ruedas buscaban el puente",
+"una brújula pequeña guiaba el viaje por la carretera y cada palabra acercaba el coche a la montaña",
+"el viento movía las hojas del jardín y la música del río acompañaba la carrera hasta el amanecer",
+"con paciencia y práctica los dedos encontraron su ritmo y la pantalla se llenó de palabras claras"
+];
+const LESSONS=[
+ {id:"central",name:"Fila central",desc:"Palabras con las teclas donde descansan los dedos.",words:["sala","gala","hada","daga","alas","falla","salsa","gafas","saga","hadas","fallas","salas"]},
+ {id:"superior",name:"Fila superior",desc:"Sube a buscar las letras de arriba sin mirar.",words:["puerto","equipo","quiero","perro","torre","quieto","tierra","puerta","reloj","verano","quieres","torrero"]},
+ {id:"inferior",name:"Fila inferior",desc:"Palabras para bajar con calma y volver al centro.",words:["casa","mano","luna","camino","zapato","cabeza","banana","canción","ventana","manzana","cabaña","zapatos"]},
+ {id:"frecuentes",name:"Palabras frecuentes",desc:"Las que más aparecen cuando escribes cada día.",words:["canción","día","casa","tiempo","gracias","mañana","quiero","puedes","familia","trabajo","siempre","después"]},
+ {id:"tildes",name:"Tildes y ñ",desc:"Aquí las tildes y la ñ siempre cuentan exactas.",words:["canción","niño","árbol","río","mañana","jardín","teléfono","música","camión","uña","rápido","corazón"],exact:true}
+];
+const FINGERS={q:"meñique izquierdo",a:"meñique izquierdo",z:"meñique izquierdo",w:"anular izquierdo",s:"anular izquierdo",x:"anular izquierdo",e:"medio izquierdo",d:"medio izquierdo",c:"medio izquierdo",r:"índice izquierdo",f:"índice izquierdo",v:"índice izquierdo",t:"índice izquierdo",g:"índice izquierdo",b:"índice izquierdo",y:"índice derecho",h:"índice derecho",n:"índice derecho",u:"índice derecho",j:"índice derecho",m:"índice derecho",i:"medio derecho",k:"medio derecho",o:"anular derecho",l:"anular derecho",p:"meñique derecho","ñ":"meñique derecho"};
+let exactAccents=false;
+let timers=[];
+let frames=[];
+let session=null;
+
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function clearWork(){timers.forEach(clearInterval);timers=[];frames.forEach(cancelAnimationFrame);frames=[]}
+function every(fn,ms){const id=setInterval(fn,ms);timers.push(id);return id}
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function baseChar(c){return c.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function sameChar(typed,expected,exact){
+  typed=typed.toLocaleLowerCase("es"); expected=expected.toLocaleLowerCase("es");
+  if(exact)return typed===expected;
+  if(expected==="ñ"||typed==="ñ")return typed===expected;
+  return baseChar(typed)===baseChar(expected);
+}
+function elapsed(){return session?.start?Math.max(0,(Date.now()-session.start)/1000):0}
+function wpm(){const s=elapsed();return s>0?(session.correct/5)/(s/60):0}
+function accuracy(){const n=session.correct+session.errors;return n?session.correct/n*100:100}
+function fmt(n,d=1){return Number(n).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function newSession(mode,exact=exactAccents){session={mode,exact,correct:0,errors:0,start:null,finished:false,saving:false,saved:false};return session}
+function statsHtml(extra=""){return `<div class="stats" aria-label="Marcador">
+  <div class="stat"><b id="statWpm">0</b><span>palabras/min</span></div>
+  <div class="stat"><b id="statAcc">100%</b><span>precisión</span></div>${extra}</div>`}
+function paintStats(){const a=$("#statWpm"),b=$("#statAcc");if(a)a.textContent=fmt(wpm(),0);if(b)b.textContent=fmt(accuracy(),0)+"%"}
+function shell(title,subtitle,body,extra=""){
+  app.innerHTML=`<section class="panel"><div class="topbar"><div><button class="back" id="back" type="button">← Modos</button>
+  <h1 class="title">${esc(title)}</h1><p class="subtitle">${esc(subtitle)}</p></div>${statsHtml(extra)}</div>${body}</section>`;
+  $("#back").onclick=home;
+}
+function capture(handler){
+  const input=$("#typeInput"); if(!input)return;
+  input.addEventListener("beforeinput",e=>{
+    e.preventDefault();
+    if(e.inputType==="insertText"&&e.data){[...e.data].forEach(handler)}
+  });
+  input.addEventListener("keydown",e=>{
+    if(["Backspace","Delete"].includes(e.key))e.preventDefault();
+  });
+  input.focus({preventScroll:true});
+}
+function typeBox(placeholder="Escribe aquí. Un error no se queda escrito."){
+  return `<input class="typebox" id="typeInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Escribe aquí" placeholder="${esc(placeholder)}">
+  <p class="hint">${session?.exact?"Tildes exactas en esta partida.":"Las tildes se ven, pero no te frenan: cancion vale por canción."} La ñ sí importa.</p>`;
+}
+function charsHtml(text,pos){
+  return [...text].map((c,i)=>`<span class="${i<pos?"done":i===pos?"current":""}">${esc(c)}</span>`).join("");
+}
+function register(typed,expected){
+  if(!session.start)session.start=Date.now();
+  const ok=sameChar(typed,expected,session.exact);
+  if(ok)session.correct++;else session.errors++;
+  paintStats();return ok;
+}
+
+function home(){
+  clearWork();session=null;
+  app.innerHTML=`
+  <section class="hero">
+    <h1>Los dedos aprenden jugando.</h1>
+    <p>Cuatro modos en español para escribir más rápido y con menos errores, sin parar a borrar y sin que las tildes te frenen.</p>
+    <label class="setting"><input id="exact" type="checkbox" ${exactAccents?"checked":""}>
+      <span><b>Pedir las tildes exactas</b><small>Desactivado, cancion vale por canción.</small></span></label>
+  </section>
+  <section class="modes" aria-label="Modos de juego">
+    ${[
+      ["lluvia","雨","Lluvia de palabras","Atrapa cada palabra antes de que cruce la línea. Tienes tres vidas."],
+      ["carrera","走","Carrera de coches","Escribe el texto y adelanta a Luna, Lobo y Viento."],
+      ["contrarreloj","時","Contrarreloj","Treinta, sesenta o noventa segundos de palabras."],
+      ["entrenamiento","指","Entrenamiento por teclas","Lecciones cortas con la tecla y el dedo indicados."]
+    ].map(m=>`<button class="mode" type="button" data-mode="${m[0]}"><span class="glyph">${m[1]}</span><span><h2>${m[2]}</h2><p>${m[3]}</p></span><span class="arrow">→</span></button>`).join("")}
+  </section>
+  <div class="home-note"><p>El ranking es el mismo para todas las personas. Al terminar, guarda tu marca solo con un apodo.</p>
+  <button class="primary" id="homeRanking" type="button">Ver el ranking</button></div>`;
+  $("#exact").onchange=e=>exactAccents=e.target.checked;
+  $("#homeRanking").onclick=()=>ranking("lluvia");
+  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>startMode(b.dataset.mode));
+}
+function startMode(mode){
+  clearWork();
+  if(mode==="lluvia")rainGame();
+  if(mode==="carrera")raceGame();
+  if(mode==="contrarreloj")timeSetup();
+  if(mode==="entrenamiento")lessonSetup();
+}
+
+/* Lluvia */
+function rainGame(){
+  newSession("lluvia");
+  let lives=3,caught=0,level=1,words=[],queue=shuffle(WORDS),lastSpawn=0,last=performance.now();
+  shell("Lluvia de palabras","Escribe la palabra marcada en rojo antes de que cruce la línea.",
+    `<div class="rain" id="rain"><div class="deadline">línea</div></div>${typeBox()}`,
+    `<div class="stat"><b class="lives" id="lives">♥♥♥</b><span>vidas</span></div><div class="stat"><b id="level">1</b><span>nivel</span></div>`);
+  const area=$("#rain");
+  function spawn(now){
+    if(!queue.length)queue=shuffle(WORDS);
+    const word=words.length===0&&caught===0&&lives===3?"canción":queue.pop();
+    const el=document.createElement("div");el.className="fall";el.dataset.word=word;
+    const item={word,el,x:14+Math.random()*72,y:8,pos:0,speed:30+level*8+Math.random()*10};
+    el.style.left=item.x+"%";area.appendChild(el);words.push(item);lastSpawn=now;paint();
+  }
+  function target(){return [...words].sort((a,b)=>b.y-a.y)[0]}
+  function paint(){
+    const t=target();
+    words.forEach(w=>{w.el.style.top=w.y+"px";w.el.classList.toggle("target",w===t);w.el.innerHTML=charsHtml(w.word,w.pos)});
+    $("#lives").textContent="♥".repeat(lives)+"♡".repeat(3-lives);$("#level").textContent=level;paintStats();
+  }
+  function finish(){if(session.finished)return;session.finished=true;clearWork();result(`${caught} palabras atrapadas · nivel ${level}`)}
+  function loop(now){
+    if(session?.mode!=="lluvia"||session.finished)return;
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(now-lastSpawn>Math.max(750,1650-level*130)&&words.length<5)spawn(now);
+    words.forEach(w=>w.y+=w.speed*dt);
+    const limit=area.clientHeight-76;
+    const lost=words.filter(w=>w.y>=limit);
+    if(lost.length){lost.forEach(w=>w.el.remove());words=words.filter(w=>!lost.includes(w));lives-=lost.length;if(lives<=0){lives=0;paint();finish();return}}
+    paint();frames.push(requestAnimationFrame(loop));
+  }
+  spawn(performance.now());frames.push(requestAnimationFrame(loop));
+  capture(ch=>{
+    const t=target();if(!t||session.finished)return;
+    if(register(ch,t.word[t.pos])){
+      t.pos++;
+      if(t.pos>=t.word.length){t.el.remove();words=words.filter(w=>w!==t);caught++;level=1+Math.floor(caught/5);if(!words.length)spawn(performance.now())}
+    }
+    paint();
+  });
+}
+
+/* Carrera */
+function raceGame(){
+  newSession("carrera");
+  const text=RACE_TEXTS[Math.floor(Math.random()*RACE_TEXTS.length)];
+  let pos=0;
+  const rivals=[["Luna",22,"#7b6ca6"],["Lobo",30,"#24735c"],["Viento",38,"#d08a24"]];
+  shell("Carrera de coches","El reloj empieza con tu primera tecla. Tu coche es el rojo.",
+   `<div class="track">
+      <div class="lane"><span class="lane-name">Tú</span><div class="road"><span class="finish"></span><span class="car" id="car-you" style="--car:#c93a32"></span></div></div>
+      ${rivals.map((r,i)=>`<div class="lane"><span class="lane-name">${r[0]}</span><div class="road"><span class="finish"></span><span class="car" id="car-${i}" style="--car:${r[2]}"></span></div></div>`).join("")}
+    </div><div class="race-text" id="raceText"></div>${typeBox()}`);
+  function place(id,p){const el=$(id);if(el)el.style.left=`calc(${Math.min(1,p)*100}% - ${Math.min(1,p)*68}px)`}
+  function paint(){
+    $("#raceText").innerHTML=charsHtml(text,pos);place("#car-you",pos/text.length);
+    rivals.forEach((r,i)=>place("#car-"+i,session.start?elapsed()*r[1]*5/60/text.length:0));
+    paintStats();
+  }
+  paint();every(paint,120);
+  capture(ch=>{
+    if(session.finished)return;
+    if(register(ch,text[pos]))pos++;
+    paint();
+    if(pos>=text.length){
+      session.finished=true;const seconds=elapsed();clearWork();
+      const ahead=rivals.filter(r=>text.length/(r[1]*5/60)<seconds).length;
+      result(`${ahead+1}.º de 4 · ${fmt(seconds)} segundos`);
+    }
+  });
+}
+
+/* Contrarreloj */
+function timeSetup(){
+  session=null;
+  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">← Modos</button>
+  <h1 class="title">Contrarreloj</h1><p class="subtitle">Elige cuánto quieres correr. El tiempo empieza con tu primera tecla.</p>
+  <div class="choices">${[30,60,90].map(n=>`<button class="choice" type="button" data-seconds="${n}"><b>${n} segundos</b><span>${n===30?"Un empujón corto.":n===60?"La medida clásica.":"Para encontrar tu ritmo."}</span></button>`).join("")}</div></section>`;
+  $("#back").onclick=home;
+  document.querySelectorAll("[data-seconds]").forEach(b=>b.onclick=()=>timeGame(+b.dataset.seconds));
+}
+function timeGame(seconds){
+  newSession("contrarreloj");
+  let queue=shuffle(WORDS),pos=0,done=0,left=seconds;
+  shell("Contrarreloj",`${seconds} segundos de palabras reales.`,
+   `<div class="progress"><i id="bar"></i></div><div class="big-word"><div class="word" id="currentWord"></div><div class="next-words" id="nextWords"></div></div>${typeBox()}`,
+   `<div class="stat"><b id="clock">${seconds}</b><span>segundos</span></div>`);
+  function paint(){
+    $("#currentWord").innerHTML=charsHtml(queue[0],pos);
+    $("#nextWords").textContent=queue.slice(1,5).join("   ");
+    $("#clock").textContent=Math.ceil(left);$("#bar").style.width=(left/seconds*100)+"%";paintStats();
+  }
+  paint();
+  every(()=>{
+    if(!session.start||session.finished)return;
+    left=Math.max(0,seconds-elapsed());paint();
+    if(left<=0){session.finished=true;clearWork();result(`${done} palabras completas en ${seconds} segundos`)}
+  },100);
+  capture(ch=>{
+    if(session.finished)return;
+    if(register(ch,queue[0][pos])){
+      pos++;
+      if(pos>=queue[0].length){queue.shift();if(queue.length<8)queue.push(...shuffle(WORDS));pos=0;done++}
+    }
+    paint();
+  });
+}
+
+/* Entrenamiento */
+function lessonSetup(){
+  session=null;
+  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">← Modos</button>
+  <h1 class="title">Entrenamiento por teclas</h1><p class="subtitle">Lecciones cortas, solo palabras de verdad. La tecla siguiente se marca en rojo.</p>
+  <div class="choices lessons">${LESSONS.map(l=>`<button class="choice" type="button" data-lesson="${l.id}"><b>${esc(l.name)}</b><span>${esc(l.desc)}</span></button>`).join("")}</div></section>`;
+  $("#back").onclick=home;
+  document.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>lessonGame(LESSONS.find(l=>l.id===b.dataset.lesson)));
+}
+function lessonGame(lesson){
+  newSession("entrenamiento",lesson.exact?true:exactAccents);
+  let index=0,pos=0;
+  const rows=["qwertyuiop","asdfghjklñ","zxcvbnm"];
+  shell(lesson.name,lesson.desc,
+   `<div class="progress"><i id="bar"></i></div>
+    <div class="big-word"><div class="word" id="currentWord"></div><div class="next-words" id="nextWords"></div></div>
+    <div class="keyboard" aria-hidden="true">${rows.map(r=>`<div class="krow">${[...r].map(k=>`<span class="key" data-key="${k}">${k}</span>`).join("")}</div>`).join("")}</div>
+    <p class="finger" id="finger"></p>${typeBox()}`,
+   `<div class="stat"><b id="count">1/${lesson.words.length}</b><span>palabra</span></div>`);
+  function paint(){
+    const word=lesson.words[index],ch=word[pos],base=baseChar(ch).toLowerCase();
+    $("#currentWord").innerHTML=charsHtml(word,pos);
+    $("#nextWords").textContent=lesson.words.slice(index+1,index+4).join("   ");
+    $("#count").textContent=`${index+1}/${lesson.words.length}`;
+    $("#bar").style.width=((index+pos/word.length)/lesson.words.length*100)+"%";
+    document.querySelectorAll(".key").forEach(k=>k.classList.toggle("active",k.dataset.key===(ch==="ñ"?"ñ":base)));
+    const accented=ch!==base&&ch!=="ñ";
+    $("#finger").textContent=accented?`Tilde y luego ${base.toUpperCase()} · ${FINGERS[base]||""}`:`${ch.toUpperCase()} · ${FINGERS[ch]||FINGERS[base]||""}`;
+    paintStats();
+  }
+  paint();
+  capture(ch=>{
+    if(session.finished)return;
+    const word=lesson.words[index];
+    if(register(ch,word[pos])){
+      pos++;
+      if(pos>=word.length){
+        index++;pos=0;
+        if(index>=lesson.words.length){session.finished=true;clearWork();result(`Lección «${lesson.name}» completa`);return}
+      }
+    }
+    paint();
+  });
+}
+
+/* Resultado y ranking */
+function result(detail){
+  const finalWpm=Math.round(wpm()*100)/100,finalAcc=Math.round(accuracy()*100)/100;
+  const valid=session.correct>0&&finalWpm>=1&&finalWpm<=200&&finalAcc>=50;
+  const mode=session.mode;
+  let nickname="";try{nickname=localStorage.getItem("escribe-rapido-apodo")||""}catch(e){}
+  app.innerHTML=`<section class="panel"><div class="result">
+    <div class="mark">完</div><h2>Partida terminada</h2><p class="subtitle">${esc(MODES[mode])} · ${esc(detail)}</p>
+    <div class="result-grid">
+      <div><b>${fmt(finalWpm)}</b><span>palabras por minuto</span></div>
+      <div><b>${fmt(finalAcc)}%</b><span>precisión</span></div>
+      <div><b>${session.errors}</b><span>errores</span></div>
+    </div>
+    ${valid?`<div class="save"><label for="nickname">Tu apodo para el ranking</label>
+      <div class="save-row"><input id="nickname" maxlength="20" autocomplete="nickname" value="${esc(nickname)}" placeholder="Por ejemplo, Lobo">
+      <button class="primary" id="saveScore" type="button">Guardar en el ranking</button></div>
+      <p class="status" id="saveStatus">Sin correo ni contraseña. Solo se guardan apodo, modo, velocidad y precisión.</p></div>`
+    :`<p class="status bad">Esta marca no entra en el ranking: hace falta al menos 50% de precisión y una velocidad entre 1 y 200 palabras por minuto.</p>`}
+    <div class="actions"><button class="secondary" id="again" type="button">Jugar otra vez</button>
+    <button class="secondary" id="seeRanking" type="button">Ver el ranking</button>
+    <button class="secondary" id="goHome" type="button">Modos</button></div>
+  </div></section>`;
+  $("#again").onclick=()=>startMode(mode);
+  $("#seeRanking").onclick=()=>ranking(mode);
+  $("#goHome").onclick=home;
+  if(!valid)return;
+  $("#saveScore").onclick=async()=>{
+    if(session.saving||session.saved)return;
+    const input=$("#nickname"),button=$("#saveScore"),status=$("#saveStatus");
+    const nick=input.value.trim().replace(/\s+/g," ");
+    if(nick.length<2||nick.length>20){status.className="status bad";status.textContent="Pon un apodo de 2 a 20 caracteres.";input.focus();return}
+    session.saving=true;button.disabled=true;input.disabled=true;button.textContent="Guardando…";
+    status.className="status";status.textContent="Enviando tu marca…";
+    try{
+      const r=await fetch(`${SUPABASE_URL}/rest/v1/typing_ranking`,{
+        method:"POST",
+        headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:`Bearer ${SUPABASE_PUBLIC_KEY}`,"Content-Type":"application/json",Prefer:"return=minimal"},
+        body:JSON.stringify({nickname:nick,mode,wpm:finalWpm,accuracy:finalAcc})
+      });
+      if(!r.ok)throw new Error("save");
+      session.saved=true;try{localStorage.setItem("escribe-rapido-apodo",nick)}catch(e){}
+      button.textContent="Guardado";status.className="status ok";status.textContent="Tu marca ya está en el ranking compartido.";
+    }catch(e){
+      session.saving=false;button.disabled=false;input.disabled=false;button.textContent="Guardar en el ranking";
+      status.className="status bad";status.textContent="No se pudo guardar ahora. Revisa la conexión e inténtalo otra vez.";
+    }
+  };
+}
+async function ranking(mode="lluvia"){
+  clearWork();session=null;
+  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">← Modos</button>
+  <h1 class="title">Ranking compartido</h1><p class="subtitle">Las mejores marcas de todas las personas, por velocidad y precisión.</p>
+  <div class="tabs" role="tablist">${Object.entries(MODES).map(([id,name])=>`<button class="tab" role="tab" aria-selected="${id===mode}" data-rank="${id}" type="button">${name}</button>`).join("")}</div>
+  <div id="rankBody"><div class="empty">Cargando marcas…</div></div></section>`;
+  $("#back").onclick=home;
+  document.querySelectorAll("[data-rank]").forEach(b=>b.onclick=()=>ranking(b.dataset.rank));
+  try{
+    const q=new URLSearchParams({select:"nickname,mode,wpm,accuracy,created_at",mode:`eq.${mode}`,order:"wpm.desc,accuracy.desc",limit:"20"});
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/typing_ranking?${q}`,{
+      headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:`Bearer ${SUPABASE_PUBLIC_KEY}`}
+    });
+    if(!r.ok)throw new Error("load");
+    const rows=await r.json();
+    const body=$("#rankBody");if(!body)return;
+    if(!rows.length){
+      body.innerHTML=`<div class="empty"><b>Todavía no hay puntuaciones</b>Este modo está vacío de verdad. Juega una partida y sé la primera persona en aparecer.<div class="actions"><button class="primary" id="playMode" type="button">Jugar a ${esc(MODES[mode])}</button></div></div>`;
+      $("#playMode").onclick=()=>startMode(mode);return;
+    }
+    body.innerHTML=`<div class="rank-list">${rows.map((x,i)=>`<div class="rank-row">
+      <span class="place">${i+1}</span><span class="nick">${esc(x.nickname)}</span>
+      <span class="score"><b>${fmt(x.wpm)}</b><span>palabras/min</span></span>
+      <span class="score accuracy"><b>${fmt(x.accuracy)}%</b><span>precisión</span></span></div>`).join("")}</div>`;
+  }catch(e){
+    const body=$("#rankBody");
+    if(body)body.innerHTML=`<div class="empty"><b>No pudimos cargar el ranking</b>El juego sigue funcionando. Revisa la conexión y vuelve a intentarlo.<div class="actions"><button class="primary" id="retry" type="button">Intentarlo otra vez</button></div></div>`;
+    const retry=$("#retry");if(retry)retry.onclick=()=>ranking(mode);
+  }
+}
+$("#brand").onclick=home;
+$("#navRanking").onclick=()=>ranking("lluvia");
+home();
+</script>
+</body>
+</html>
