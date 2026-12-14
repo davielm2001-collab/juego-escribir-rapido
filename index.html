@@ -3,485 +3,1091 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Juego en español para aprender a escribir rápido, con lluvia de palabras, carrera, contrarreloj, entrenamiento y ranking compartido.">
+<meta name="description" content="Juego en español para aprender a escribir rápido: ocho modos, progreso en tu navegador y récords de la comunidad.">
 <title>Escribe rápido</title>
 <style>
 :root{
-  --paper:#eef1f4; --white:#fbfcfd; --ink:#182433; --muted:#5d6b7a;
-  --indigo:#244a73; --indigo2:#173653; --red:#c93a32; --line:#d3dbe2;
-  --soft:#e2e9f0; --green:#24735c; --shadow:0 18px 45px rgba(24,36,51,.10);
+  --fondo:#e7ecf1; --papel:#fbfcfd; --tinta:#16222e; --suave:#546576;
+  --pizarra:#1d2c3c; --pizarra2:#27394d; --rojo:#c7372f; --rojo-osc:#a82b25;
+  --linea:#cbd5df; --niebla:#dbe4ec; --verde:#1f6f57;
+  --sombra-tecla:0 5px 0 #aebcc9,0 9px 14px rgba(22,34,46,.16);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-system,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-button,input{font:inherit}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font-family:ui-sans-system,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid rgba(201,58,50,.45);outline-offset:3px}
-.wrap{width:min(1120px,100% - 32px);margin:0 auto}
-header{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);padding:6px 0;font-weight:750;letter-spacing:-.02em;font-size:19px}
-.sun{width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:white;font-family:Georgia,serif;font-size:15px}
-.navbtn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700}
-.navbtn:hover{background:var(--ink);color:white}
-main{padding:42px 0 56px}
-.hero{position:relative;overflow:hidden;background:var(--indigo2);color:white;border-radius:28px;padding:52px 56px 46px;box-shadow:var(--shadow)}
-.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:var(--red);right:-70px;top:-120px;opacity:.96}
-.hero:before{content:"速く、正確に";position:absolute;right:38px;bottom:28px;z-index:2;writing-mode:vertical-rl;letter-spacing:.35em;color:rgba(255,255,255,.72);font-family:Georgia,serif}
-.hero>*{position:relative;z-index:1}
-.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(48px,7vw,82px);line-height:.95;letter-spacing:-.045em;margin:0;max-width:650px}
-.hero p{font-size:19px;line-height:1.55;color:#d8e2ec;max-width:590px;margin:22px 0 0}
-.setting{margin-top:30px;display:inline-flex;align-items:center;gap:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);padding:11px 15px;border-radius:999px}
-.setting input{width:19px;height:19px;accent-color:var(--red)}
-.setting small{display:block;color:#b9c8d7;margin-top:1px}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
-.mode{text-align:left;border:1px solid var(--line);background:var(--white);border-radius:22px;padding:26px;display:grid;grid-template-columns:58px 1fr auto;gap:18px;align-items:center;color:var(--ink);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-.mode:hover{transform:translateY(-3px);border-color:#aebdcb;box-shadow:var(--shadow)}
-.glyph{width:58px;height:58px;border-radius:17px;background:var(--soft);color:var(--indigo);display:grid;place-items:center;font-family:Georgia,serif;font-size:28px}
-.mode h2{margin:0 0 6px;font-size:22px;letter-spacing:-.025em}
-.mode p{margin:0;color:var(--muted);line-height:1.45}
-.arrow{font-size:24px;color:var(--red)}
-.home-note{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:18px;color:var(--muted);line-height:1.5}
-.primary{border:0;background:var(--red);color:white;border-radius:999px;padding:13px 20px;font-weight:800;white-space:nowrap}
-.primary:hover{background:#ad2f29}
-.primary:disabled{background:#9aa7b4;cursor:not-allowed}
-.secondary{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:999px;padding:12px 18px;font-weight:750}
-.panel{background:var(--white);border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:var(--shadow)}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
-.back{border:0;background:none;color:var(--indigo);font-weight:800;padding:8px 0}
-.title{margin:0;font-family:Georgia,serif;font-size:38px;font-weight:500;letter-spacing:-.035em}
-.subtitle{color:var(--muted);line-height:1.55;margin:8px 0 0}
-.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.stat{background:var(--soft);border-radius:14px;padding:9px 13px;min-width:92px}
-.stat b{display:block;font-size:20px;line-height:1}
-.stat span{font-size:12px;color:var(--muted)}
-.typebox{width:100%;border:2px solid var(--indigo);border-radius:16px;padding:15px 17px;font-size:18px;background:white;color:var(--ink);margin-top:18px}
-.typebox::placeholder{color:#8492a1}
-.hint{color:var(--muted);font-size:14px;margin:9px 2px 0;line-height:1.45}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rojo);outline-offset:3px}
+.wrap{width:min(1140px,100% - 32px);margin:0 auto}
+header{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 0}
+.controles{display:flex;gap:10px;align-items:center}
+.idioma{display:flex;background:#d3dde7;border-radius:999px;padding:3px}
+.idioma button{border:0;background:transparent;color:#3d4f61;border-radius:999px;padding:8px 14px;font-weight:850;font-size:14px}
+.idioma button[aria-pressed="true"]{background:var(--pizarra);color:#fff}
+.filtro-idioma{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:-6px 0 20px}
+.filtro-idioma .que{font-weight:850;color:var(--suave);font-size:14px;margin-right:2px}
+.brand{display:flex;align-items:center;gap:11px;border:0;background:none;color:var(--tinta);padding:6px 0;font-weight:850;letter-spacing:-.03em;font-size:20px}
+.brand .tecla-logo{width:36px;height:36px;border-radius:9px;background:var(--papel);border:1px solid var(--linea);
+  box-shadow:0 4px 0 #aebcc9;display:grid;place-items:center;font-weight:900;color:var(--rojo);font-size:19px}
+.navbtn{border:1.5px solid var(--tinta);background:transparent;color:var(--tinta);border-radius:999px;padding:9px 17px;font-weight:800}
+.navbtn:hover{background:var(--tinta);color:#fff}
+main{padding:14px 0 60px}
+h1,h2{letter-spacing:-.035em}
+
+/* Portada: la mesa de teclas */
+.mesa{background:var(--pizarra);color:#f2f6fa;border-radius:26px;padding:46px 50px 40px;overflow:hidden;position:relative}
+.mesa h1{font-size:clamp(42px,6.4vw,74px);line-height:.98;font-weight:900;margin:0;max-width:700px}
+.mesa .entrada{font-size:18.5px;line-height:1.55;color:#c3d2e0;max-width:600px;margin:18px 0 0}
+.teclado-hero{margin-top:34px;display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.fila-teclas{display:flex;gap:9px}
+.tecla{width:64px;height:64px;border-radius:13px;background:#f4f7fa;color:var(--tinta);border:1px solid #c8d3de;
+  box-shadow:var(--sombra-tecla);display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;
+  font-weight:850;font-size:20px;line-height:1}
+.tecla small{font-size:10.5px;font-weight:700;color:#546576}
+.tecla.ene{background:var(--rojo);border-color:var(--rojo-osc);color:#fff;box-shadow:0 5px 0 #7e1f1a,0 9px 14px rgba(0,0,0,.3)}
+.tecla.ene small{color:#f3c4c0}
+.tecla.espacio{width:338px;height:52px;align-items:center;justify-content:center;font-size:13px;color:#546576;font-weight:800;letter-spacing:.06em}
+.tecla.pulsa{animation:pulsar 2.6s ease-in-out 1}
+@keyframes pulsar{0%,100%{transform:none}12%{transform:translateY(4px);box-shadow:0 1px 0 #aebcc9}24%{transform:none}}
+.ajustes{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ajuste{background:var(--pizarra2);border:1px solid #3a5068;border-radius:16px;padding:11px 14px;display:flex;gap:12px;align-items:center}
+.ajuste .que{font-weight:800;font-size:14.5px}
+.ajuste .que small{display:block;color:#9db1c4;font-weight:600;margin-top:1px}
+.segmento{display:flex;background:#16222e;border-radius:999px;padding:3px}
+.segmento button{border:0;background:transparent;color:#b9c9d9;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px}
+.segmento button[aria-pressed="true"]{background:#f4f7fa;color:var(--tinta)}
+.ajuste input[type=checkbox]{width:20px;height:20px;accent-color:var(--rojo);flex:none}
+
+/* Modos: dos grandes y seis de pista */
+.modos{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:16px}
+.modo{text-align:left;border:1px solid var(--linea);background:var(--papel);border-radius:20px;padding:22px;color:var(--tinta);
+  grid-column:span 2;display:flex;flex-direction:column;gap:12px;transition:transform .14s ease,border-color .14s ease}
+.modo:hover{transform:translateY(-3px);border-color:var(--c)}
+.modo.grande{grid-column:span 3;padding:28px}
+.modo .icono{width:52px;height:52px;border-radius:14px;background:var(--c-suave);color:var(--c);display:grid;place-items:center}
+.modo .icono svg{width:30px;height:30px}
+.modo.grande .icono{width:64px;height:64px}.modo.grande .icono svg{width:38px;height:38px}
+.modo h2{margin:0;font-size:21px;font-weight:850}
+.modo.grande h2{font-size:27px}
+.modo p{margin:0;color:var(--suave);line-height:1.5;font-size:15.5px}
+.modo .marca{margin-top:auto;font-size:13.5px;font-weight:800;color:var(--c)}
+.modo .marca.sin{color:#546576;font-weight:700}
+
+/* Comunidad y ranking */
+.comunidad{margin-top:16px;background:var(--papel);border:1px solid var(--linea);border-radius:26px;padding:34px 36px}
+.comunidad h2{margin:0;font-size:32px;font-weight:900}
+.comunidad .sub{color:var(--suave);line-height:1.55;margin:8px 0 0;max-width:640px}
+.pestanas{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 20px}
+.pestana{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--suave)}
+.pestana[aria-pressed="true"]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;margin:6px 0 18px}
+.puesto{border-radius:18px 18px 12px 12px;padding:18px;text-align:center;background:var(--niebla)}
+.puesto .num{font-size:15px;font-weight:900;color:var(--suave)}
+.puesto .quien{font-weight:900;font-size:19px;overflow-wrap:anywhere;margin:4px 0 2px}
+.puesto .vel{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.puesto .det{color:var(--suave);font-size:13px;margin-top:3px}
+.puesto.oro{background:var(--pizarra);color:#f2f6fa;padding-top:30px}
+.puesto.oro .num{color:#f0b429}.puesto.oro .det{color:#a9bccd}
+.puesto.oro .vel{font-size:40px}
+.puesto.plata{padding-top:22px}
+.lista{display:grid;gap:7px}
+.fila{display:grid;grid-template-columns:44px 1fr auto auto;gap:14px;align-items:center;padding:12px 16px;border:1px solid var(--linea);border-radius:14px;background:#fff}
+.pos{width:34px;height:34px;border-radius:10px;background:var(--niebla);display:grid;place-items:center;font-weight:900}
+.quien-fila{font-weight:850;overflow-wrap:anywhere}
+.quien-fila small{display:block;color:#546576;font-weight:700;font-size:12.5px}
+.dato{text-align:right}.dato b{display:block;font-size:17px}.dato span{font-size:11.5px;color:var(--suave)}
+.fecha{color:#546576;font-size:13px;font-weight:700;white-space:nowrap}
+.vacio{text-align:center;padding:40px 20px;border:1.5px dashed #aebcc9;border-radius:18px;color:var(--suave);line-height:1.55}
+.vacio b{display:block;color:var(--tinta);font-size:23px;font-weight:900;letter-spacing:-.03em;margin-bottom:6px}
+.ultimas{margin-top:30px;border-top:1px solid var(--linea);padding-top:24px}
+.ultimas h3{margin:0 0 14px;font-size:19px;font-weight:900;letter-spacing:-.02em}
+.tira{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tarjetita{background:#eef3f8;border-radius:14px;padding:14px 16px}
+.tarjetita .quien{font-weight:900;overflow-wrap:anywhere}
+.tarjetita .que{color:var(--suave);font-size:13.5px;margin-top:2px;line-height:1.45}
+.tarjetita .vel{font-weight:900;font-size:19px;margin-top:6px}
+.primary{border:0;background:var(--rojo);color:#fff;border-radius:999px;padding:13px 20px;font-weight:850;white-space:nowrap}
+.primary:hover{background:var(--rojo-osc)}
+.primary:disabled{background:#93a3b3;cursor:not-allowed}
+.secondary{border:1px solid var(--linea);background:#fff;color:var(--tinta);border-radius:999px;padding:12px 18px;font-weight:800}
+.enlace{border:0;background:none;color:var(--rojo-osc);font-weight:800;padding:6px 0;text-decoration:underline}
+.progreso-local{margin-top:16px;display:flex;gap:16px;align-items:center;justify-content:space-between;color:var(--suave);line-height:1.5;font-size:15px}
+
+/* Pantallas de juego */
+.panel{background:var(--papel);border:1px solid var(--linea);border-radius:26px;padding:30px 34px 34px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
+.back{border:0;background:none;color:var(--rojo-osc);font-weight:850;padding:8px 0}
+.title{margin:0;font-size:36px;font-weight:900}
+.subtitle{color:var(--suave);line-height:1.55;margin:8px 0 0;max-width:620px}
+.stats{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.stat{background:#eef3f8;border-radius:13px;padding:9px 13px;min-width:90px}
+.stat b{display:block;font-size:20px;line-height:1.1}
+.stat span{font-size:12px;color:var(--suave)}
+.typebox{width:100%;border:2px solid var(--pizarra);border-radius:15px;padding:15px 17px;font-size:18px;background:#fff;color:var(--tinta);margin-top:18px}
+.hint{color:var(--suave);font-size:14px;margin:9px 2px 0;line-height:1.45}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
 .choices.lessons{grid-template-columns:1fr 1fr}
-.choice{border:1px solid var(--line);background:white;border-radius:18px;padding:22px;text-align:left;color:var(--ink)}
-.choice:hover{border-color:var(--indigo)}
-.choice b{font-size:21px;display:block;margin-bottom:6px}
-.choice span{color:var(--muted);line-height:1.45}
-.rain{position:relative;height:440px;overflow:hidden;border-radius:20px;background:linear-gradient(#dfe8f0,#f7f9fb);border:1px solid var(--line)}
-.rain:before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(201,58,50,.16);right:36px;top:28px}
-.fall{position:absolute;transform:translateX(-50%);background:white;border:1px solid #c4d0dc;color:var(--muted);padding:8px 13px;border-radius:999px;font-size:20px;font-weight:700;white-space:nowrap;box-shadow:0 7px 18px rgba(24,36,51,.08)}
-.fall.target{border-color:var(--red);color:var(--ink);box-shadow:0 9px 24px rgba(201,58,50,.18)}
-.fall .done,.word .done,.race-text .done{color:var(--indigo)}
-.fall .current,.word .current,.race-text .current{background:#f3d5d2;border-radius:4px}
-.deadline{position:absolute;left:18px;right:18px;bottom:38px;border-top:2px dashed var(--red);color:var(--red);font-size:12px;font-weight:800;padding-top:5px}
-.lives{color:var(--red);letter-spacing:.12em}
+.choice{border:1px solid var(--linea);background:#fff;border-radius:18px;padding:22px;text-align:left;color:var(--tinta)}
+.choice:hover{border-color:var(--pizarra)}
+.choice b{font-size:21px;display:block;margin-bottom:6px;font-weight:850}
+.choice span{color:var(--suave);line-height:1.45}
+.rain{position:relative;height:440px;overflow:hidden;border-radius:20px;background:linear-gradient(#d7e3ee,#f2f6fa);border:1px solid var(--linea)}
+.fall{position:absolute;background:#fff;border:1px solid #b9c9d9;color:var(--suave);padding:8px 14px;border-radius:12px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:19px;font-weight:700;white-space:nowrap;box-shadow:0 4px 0 #c3d0dd}
+.fall.target{border-color:var(--rojo);color:var(--tinta);box-shadow:0 4px 0 #e0a49f}
+.done{color:#1f6f57}
+.current{background:#f6d7d4;border-radius:4px}
+.deadline{position:absolute;left:16px;right:16px;bottom:36px;border-top:2px dashed var(--rojo);color:var(--rojo-osc);font-size:12px;font-weight:850;padding-top:5px}
+.lives{color:var(--rojo);letter-spacing:.1em}
 .track{display:grid;gap:10px;margin:8px 0 26px}
 .lane{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
-.lane-name{font-weight:800}
-.road{position:relative;height:48px;border-radius:12px;background:#d9e1e9;overflow:hidden}
-.road:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.9)}
-.finish{position:absolute;right:10px;top:0;bottom:0;width:8px;background:repeating-conic-gradient(var(--ink) 0 25%,white 0 50%) 0 0/8px 8px;z-index:1}
-.car{position:absolute;z-index:2;left:0;top:12px;width:52px;height:22px;border-radius:12px 16px 7px 7px;background:var(--car);transition:left .12s linear}
+.lane-name{font-weight:850}
+.road{position:relative;height:48px;border-radius:12px;background:#cbd7e3;overflow:hidden}
+.road:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.95)}
+.finish{position:absolute;right:10px;top:0;bottom:0;width:8px;background:repeating-conic-gradient(var(--tinta) 0 25%,#fff 0 50%) 0 0/8px 8px;z-index:1}
+.car{position:absolute;z-index:2;left:0;top:13px;width:52px;height:22px;border-radius:12px 16px 7px 7px;background:var(--car);transition:left .12s linear}
 .car:before{content:"";position:absolute;left:13px;top:-8px;width:24px;height:13px;border-radius:10px 12px 2px 2px;background:var(--car)}
-.car:after{content:"";position:absolute;left:7px;right:7px;bottom:-6px;height:11px;background:radial-gradient(circle at 6px 5px,#182433 5px,transparent 6px),radial-gradient(circle at calc(100% - 6px) 5px,#182433 5px,transparent 6px)}
-.race-text{white-space:pre-wrap;overflow-wrap:break-word;font-family:Georgia,serif;font-size:clamp(24px,3.4vw,34px);line-height:1.65;letter-spacing:.01em;background:#f3f6f8;border-radius:20px;padding:26px}
-.big-word{text-align:center;padding:34px 12px 24px}
-.word{font-family:Georgia,serif;font-size:clamp(46px,8vw,76px);letter-spacing:.015em;line-height:1.1;overflow-wrap:anywhere}
-.next-words{color:var(--muted);font-size:19px;margin-top:18px;min-height:28px}
-.progress{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:18px 0}
-.progress i{display:block;height:100%;background:var(--red);width:0;transition:width .15s}
-.keyboard{display:grid;gap:7px;max-width:760px;margin:24px auto 4px}
+.car:after{content:"";position:absolute;left:7px;right:7px;bottom:-6px;height:11px;background:radial-gradient(circle at 6px 5px,#16222e 5px,transparent 6px),radial-gradient(circle at calc(100% - 6px) 5px,#16222e 5px,transparent 6px)}
+.texto{white-space:pre-wrap;overflow-wrap:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:clamp(21px,3vw,28px);line-height:1.75;background:#eef3f8;border-radius:20px;padding:26px}
+.big-word{text-align:center;padding:32px 12px 22px}
+.word{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(40px,7.4vw,68px);font-weight:700;line-height:1.12;overflow-wrap:anywhere}
+.next-words{color:var(--suave);font-size:18px;margin-top:16px;min-height:27px}
+.progress{height:10px;background:var(--niebla);border-radius:99px;overflow:hidden;margin:18px 0}
+.progress i{display:block;height:100%;background:var(--rojo);width:0}
+.keyboard{display:grid;gap:7px;max-width:740px;margin:24px auto 4px}
 .krow{display:flex;justify-content:center;gap:7px}
-.key{min-width:0;flex:1;max-width:62px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-bottom-width:3px;background:white;border-radius:10px;font-weight:750;text-transform:uppercase}
-.key.active{background:var(--red);border-color:var(--red);color:white;transform:translateY(2px)}
-.finger{text-align:center;color:var(--indigo);font-weight:800;margin-top:14px;min-height:24px}
-.result{text-align:center;padding:18px 0 4px}
-.result .mark{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--red);color:white;display:grid;place-items:center;font-family:Georgia,serif;font-size:34px}
-.result h2{font-family:Georgia,serif;font-size:44px;font-weight:500;letter-spacing:-.04em;margin:0}
-.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:680px;margin:28px auto}
-.result-grid div{background:#f1f4f7;border-radius:18px;padding:20px 10px}
-.result-grid b{font-size:30px;display:block}
-.result-grid span{color:var(--muted);font-size:13px}
-.save{max-width:620px;margin:24px auto 0;text-align:left;border-top:1px solid var(--line);padding-top:24px}
-.save label{font-weight:800;display:block;margin-bottom:8px}
+.key{min-width:0;flex:1;max-width:62px;height:50px;display:grid;place-items:center;border:1px solid var(--linea);
+  box-shadow:0 4px 0 #c3d0dd;background:#fff;border-radius:10px;font-weight:850;text-transform:uppercase}
+.key.active{background:var(--rojo);border-color:var(--rojo-osc);color:#fff;transform:translateY(3px);box-shadow:0 1px 0 #7e1f1a}
+.finger{text-align:center;color:var(--pizarra);font-weight:850;margin-top:16px;min-height:24px}
+.aviso{background:#fdf0e3;border:1px solid #ecc79b;border-radius:14px;padding:13px 16px;line-height:1.5;color:#6b4a17;margin:0 0 8px}
+
+/* Resultado */
+.result{text-align:center;padding:14px 0 4px}
+.result .tecla-fin{width:76px;height:76px;margin:0 auto 18px;border-radius:16px;background:var(--rojo);color:#fff;
+  box-shadow:0 6px 0 #7e1f1a;display:grid;place-items:center;font-size:36px;font-weight:900}
+.result h2{font-size:42px;font-weight:900;margin:0}
+.record{display:inline-block;margin-top:14px;background:#fdf0d5;border:1px solid #ecc79b;color:#7a5410;font-weight:900;border-radius:999px;padding:8px 16px}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;max-width:760px;margin:28px auto 0}
+.result-grid div{background:#eef3f8;border-radius:16px;padding:19px 8px}
+.result-grid b{font-size:29px;display:block;letter-spacing:-.03em}
+.result-grid span{color:var(--suave);font-size:12.5px}
+.siguiente{color:var(--suave);line-height:1.55;max-width:560px;margin:20px auto 0}
+.save{max-width:620px;margin:26px auto 0;text-align:left;border-top:1px solid var(--linea);padding-top:24px}
+.save label{font-weight:850;display:block;margin-bottom:8px}
 .save-row{display:flex;gap:10px}
-.save input{flex:1;min-width:0;border:1px solid #aebdcb;border-radius:999px;padding:12px 17px;background:white}
-.status{min-height:24px;color:var(--muted);line-height:1.45;margin:12px 0 0}
-.status.ok{color:var(--green);font-weight:750}
-.status.bad{color:var(--red);font-weight:750}
+.save input{flex:1;min-width:0;border:1px solid #aebcc9;border-radius:999px;padding:12px 17px;background:#fff}
+.status{min-height:24px;color:var(--suave);line-height:1.5;margin:12px 0 0}
+.status.ok{color:var(--verde);font-weight:800}
+.status.bad{color:var(--rojo-osc);font-weight:800}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 18px}
-.tab{border:1px solid var(--line);background:white;border-radius:999px;padding:10px 15px;font-weight:750;color:var(--muted)}
-.tab[aria-selected="true"]{background:var(--indigo);color:white;border-color:var(--indigo)}
-.rank-list{display:grid;gap:8px}
-.rank-row{display:grid;grid-template-columns:52px 1fr auto auto;gap:16px;align-items:center;padding:15px 17px;border:1px solid var(--line);border-radius:16px;background:white}
-.rank-row:first-child{border-color:#e2aaa5;background:#fff7f6}
-.place{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:850}
-.rank-row:first-child .place{background:var(--red);color:white}
-.nick{font-weight:850;overflow-wrap:anywhere}
-.score{text-align:right}.score b{display:block;font-size:19px}.score span{font-size:12px;color:var(--muted)}
-.empty{text-align:center;padding:48px 20px;border:1px dashed #aebdcb;border-radius:20px;color:var(--muted);line-height:1.55}
-.empty b{display:block;color:var(--ink);font-family:Georgia,serif;font-size:28px;font-weight:500;margin-bottom:8px}
-footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:14px}
-@media(max-width:760px){
-  .wrap{width:calc(100% - 24px)} main{padding-top:18px}
-  .hero{padding:38px 24px 34px;border-radius:24px}.hero:after{width:210px;height:210px;right:-95px;top:-85px}.hero:before{display:none}
-  .hero p{font-size:17px}.modes{grid-template-columns:1fr}.mode{padding:20px;grid-template-columns:50px 1fr}.glyph{width:50px;height:50px}.arrow{display:none}
-  .home-note{align-items:flex-start;flex-direction:column}.panel{padding:20px;border-radius:22px}.topbar{align-items:flex-start;flex-direction:column}.stats{justify-content:flex-start}
-  .choices,.choices.lessons{grid-template-columns:1fr}.rain{height:410px}.lane{grid-template-columns:58px 1fr}.race-text{padding:20px}
-  .result-grid{grid-template-columns:1fr 1fr 1fr;gap:7px}.result-grid b{font-size:22px}.save-row{flex-direction:column}.save-row .primary{width:100%}
-  .rank-row{grid-template-columns:42px 1fr auto;gap:10px}.rank-row .accuracy{display:none}.key{height:42px;border-radius:8px;font-size:13px}.krow{gap:4px}
+footer{border-top:1px solid var(--linea);padding:22px 0 36px;color:var(--suave);font-size:14px}
+@media(max-width:900px){
+  .modos{grid-template-columns:1fr 1fr}.modo,.modo.grande{grid-column:span 1}
+  .tira{grid-template-columns:1fr 1fr}
 }
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:640px){
+  .wrap{width:calc(100% - 24px)} main{padding-top:6px}
+  .mesa{padding:34px 22px 30px;border-radius:22px}
+  .tecla{width:27px;height:44px;font-size:15px;padding:6px 7px;border-radius:9px}
+  .tecla small{display:none}.fila-teclas{gap:4px}.teclado-hero{gap:6px}
+  .tecla.espacio{width:190px;height:38px}
+  .ajuste{width:100%;flex-direction:column;align-items:flex-start;gap:9px} .segmento button{padding:7px 11px}
+  .modos{grid-template-columns:1fr}.modo.grande{padding:22px}
+  .comunidad{padding:26px 20px}.comunidad h2{font-size:27px}
+  .podio{gap:8px}.puesto{padding:13px 8px}.puesto .vel{font-size:22px}.puesto.oro .vel{font-size:28px}
+  .puesto .quien{font-size:15px}.puesto .det{font-size:11.5px}
+  .fila{grid-template-columns:36px 1fr auto auto;gap:9px;padding:11px 12px}
+  .fila .fecha{display:none}.quien-fila small{display:block}
+  .tira{grid-template-columns:1fr}
+  .panel{padding:20px 18px 24px;border-radius:22px}
+  .topbar{flex-direction:column}.stats{justify-content:flex-start}
+  .choices,.choices.lessons{grid-template-columns:1fr}
+  .rain{height:410px}.lane{grid-template-columns:56px 1fr}.texto{padding:19px}
+  .result-grid{grid-template-columns:1fr 1fr}.save-row{flex-direction:column}.save-row .primary{width:100%}
+  .key{height:42px;border-radius:8px;font-size:13px}.krow{gap:4px}
+  .progreso-local{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <button class="brand" id="brand" type="button"><span class="sun">速</span> Escribe rápido</button>
-    <button class="navbtn" id="navRanking" type="button">Ranking</button>
+    <button class="brand" id="brand" type="button"><span class="tecla-logo" id="logoKey" aria-hidden="true">Ñ</span> <span id="brandName">Escribe rápido</span></button>
+    <div class="controles">
+      <div class="idioma" role="group" aria-label="Idioma / Language">
+        <button type="button" data-idioma="es">Español</button>
+        <button type="button" data-idioma="en">English</button>
+      </div>
+      <button class="navbtn" id="navRanking" type="button">Ranking</button>
+    </div>
   </header>
-  <main id="app" aria-live="polite"></main>
-  <footer>Palabras en español, sin cuentas. Para el ranking solo hace falta un apodo.</footer>
+  <main id="app"></main>
+  <footer id="pie">Ocho modos en español, sin cuentas. Tu progreso se queda en tu navegador; para la comunidad solo hace falta un apodo.</footer>
 </div>
 <script>
 "use strict";
 const SUPABASE_URL="https://lxwdemhbaqdaprdwofml.supabase.co";
 const SUPABASE_PUBLIC_KEY="sb_publishable_SXooTZ8aV7AY7v2qh3X6ig_0veBpmdQ";
 const app=document.querySelector("#app");
-const MODES={lluvia:"Lluvia de palabras",carrera:"Carrera de coches",contrarreloj:"Contrarreloj",entrenamiento:"Entrenamiento"};
-const WORDS=["canción","camino","ventana","mariposa","biblioteca","mañana","jardín","puente","cuaderno","relámpago","nube","farola","mercado","silencio","brújula","playa","montaña","cuadro","zapato","árbol","luna","viento","cuesta","río","piedra","viaje","historia","música","tiempo","palabra","teclado","familia","cielo","barco","isla","camisa","llave","corazón","juego","rápido","escuela","trabajo","pantalla","amanecer","estrella","carretera","bicicleta","horizonte","sendero","cosecha","murmullo","aventura","planeta","guitarra","sombra","verano","invierno","primavera","otoño","desayuno","cafetería","paraguas","espejo","lámpara","teléfono","ordenador","memoria","paciencia","práctica","velocidad","precisión","movimiento","equilibrio","constancia","curiosidad","imaginación","descubrimiento","aprendizaje","concentración"];
-const RACE_TEXTS=[
-"la canción de la mañana cruzó la ventana y el camino se llenó de luz mientras las ruedas buscaban el puente",
-"una brújula pequeña guiaba el viaje por la carretera y cada palabra acercaba el coche a la montaña",
-"el viento movía las hojas del jardín y la música del río acompañaba la carrera hasta el amanecer",
-"con paciencia y práctica los dedos encontraron su ritmo y la pantalla se llenó de palabras claras"
-];
-const LESSONS=[
- {id:"central",name:"Fila central",desc:"Palabras con las teclas donde descansan los dedos.",words:["sala","gala","hada","daga","alas","falla","salsa","gafas","saga","hadas","fallas","salas"]},
- {id:"superior",name:"Fila superior",desc:"Sube a buscar las letras de arriba sin mirar.",words:["puerto","equipo","quiero","perro","torre","quieto","tierra","puerta","reloj","verano","quieres","torrero"]},
- {id:"inferior",name:"Fila inferior",desc:"Palabras para bajar con calma y volver al centro.",words:["casa","mano","luna","camino","zapato","cabeza","banana","canción","ventana","manzana","cabaña","zapatos"]},
- {id:"frecuentes",name:"Palabras frecuentes",desc:"Las que más aparecen cuando escribes cada día.",words:["canción","día","casa","tiempo","gracias","mañana","quiero","puedes","familia","trabajo","siempre","después"]},
- {id:"tildes",name:"Tildes y ñ",desc:"Aquí las tildes y la ñ siempre cuentan exactas.",words:["canción","niño","árbol","río","mañana","jardín","teléfono","música","camión","uña","rápido","corazón"],exact:true}
-];
-const FINGERS={q:"meñique izquierdo",a:"meñique izquierdo",z:"meñique izquierdo",w:"anular izquierdo",s:"anular izquierdo",x:"anular izquierdo",e:"medio izquierdo",d:"medio izquierdo",c:"medio izquierdo",r:"índice izquierdo",f:"índice izquierdo",v:"índice izquierdo",t:"índice izquierdo",g:"índice izquierdo",b:"índice izquierdo",y:"índice derecho",h:"índice derecho",n:"índice derecho",u:"índice derecho",j:"índice derecho",m:"índice derecho",i:"medio derecho",k:"medio derecho",o:"anular derecho",l:"anular derecho",p:"meñique derecho","ñ":"meñique derecho"};
-let exactAccents=false;
-let timers=[];
-let frames=[];
-let session=null;
-
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICONOS={
+ lluvia:'<path d="M7 15a5 5 0 1 1 1.2-9.8A6 6 0 0 1 20 7a4.5 4.5 0 0 1-1 8.8Z"/><path d="M8 19l-1 3M13 19l-1 3M18 19l-1 3"/>',
+ diario:'<rect x="4" y="6" width="16" height="15" rx="3"/><path d="M4 11h16M8.5 3.5V8M15.5 3.5V8"/><circle cx="12" cy="16" r="2.4"/>',
+ carrera:'<path d="M4 16l2-5.5A2 2 0 0 1 8 9h7l3 4h2v3"/><path d="M3 16h18v3h-2.2"/><circle cx="7.5" cy="19" r="2"/><circle cx="16.5" cy="19" r="2"/><path d="M9.5 19h5"/>',
+ contrarreloj:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l3 2M9.5 3h5M12 3v3"/>',
+ supervivencia:'<path d="M12 20.5S4 15.6 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.8-8 10.7-8 10.7Z"/><path d="M7 12.5h3l1.4-2.6 1.8 4.4 1.3-1.8H17"/>',
+ debiles:'<rect x="3.5" y="5" width="7" height="7" rx="2"/><rect x="13.5" y="5" width="7" height="7" rx="2"/><rect x="8.5" y="14.5" width="7" height="7" rx="2"/><circle cx="17" cy="8.5" r="1.3" fill="currentColor" stroke="none"/>',
+ historia:'<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17.5H7.5A2.5 2.5 0 0 0 5 22Z"/><path d="M5 19.5V4.5M9 7h7M9 10.5h7M9 14h4.5"/>',
+ entrenamiento:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M6 13h.01M18 13h.01M9 15.5h6"/>'
+};
+const icono=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[id]}</svg>`;
+const MODOS=[
+ {id:"lluvia",c:"#1d5f8a",s:"#dcebf5",grande:true},{id:"diario",c:"#a82b25",s:"#f7e0de",grande:true},
+ {id:"carrera",c:"#8a5a10",s:"#f5e8cf"},{id:"contrarreloj",c:"#5b4a8a",s:"#e6e1f2"},
+ {id:"supervivencia",c:"#1f6f57",s:"#d9ece5"},{id:"debiles",c:"#9c3d6e",s:"#f3dfe9"},
+ {id:"historia",c:"#33526e",s:"#dfe8f0"},{id:"entrenamiento",c:"#4d6414",s:"#e6ecd2"}];
+const DIFICULTAD={
+ tranquilo:{lluvia:24,sube:5,spawn:1900,rivales:[14,20,27],sup:7.5,min:2.2},
+ normal:{lluvia:34,sube:8,spawn:1550,rivales:[22,30,38],sup:6.5,min:1.8},
+ rapido:{lluvia:46,sube:11,spawn:1250,rivales:[32,42,52],sup:5.5,min:1.4}};
+const ETIQUETA_IDIOMA={es:"Español",en:"English"};
+
+const IDIOMAS={
+es:{
+ locale:"es-ES",brand:"Escribe rápido",teclaLogo:"Ñ",ranking:"Ranking",
+ pie:"Ocho modos en español e inglés, sin cuentas. Tu progreso se queda en tu navegador; para la comunidad solo hace falta un nombre o apodo.",
+ heroH:"Los dedos aprenden jugando.",
+ heroP:"Ocho modos en español para escribir más rápido y con menos errores, sin parar a borrar y sin que las tildes te frenen. La Ñ manda en su tecla.",
+ teclasHero:[..."ASDFGHJKLÑ"],espacio:"espacio",ritmo:"Ritmo",ritmoSub:"Lluvia, rivales y supervivencia",
+ exactas:"Pedir las tildes exactas",exactasSub:"Desactivado, cancion vale por canción",
+ dificultades:{tranquilo:"Tranquilo",normal:"Normal",rapido:"Rápido"},
+ modos:{
+  lluvia:["Lluvia de palabras","Atrapa cada palabra antes de que cruce la línea. Tienes tres vidas y la lluvia acelera."],
+  diario:["Desafío del día","Las mismas veinte palabras para todo el mundo, hoy. Mañana, otras."],
+  carrera:["Carrera de coches","Escribe el texto y adelanta a Luna, Lobo y Viento."],
+  contrarreloj:["Contrarreloj","Treinta, sesenta o noventa segundos de palabras."],
+  supervivencia:["Supervivencia","Cada palabra da menos tiempo que la anterior. Aguanta lo que puedas."],
+  debiles:["Teclas débiles","Práctica con las letras que más se te resisten, según tu propio navegador."],
+  historia:["Historia corta","Un texto seguido y tranquilo, sin mayúsculas ni signos que frenen."],
+  entrenamiento:["Entrenamiento por teclas","Lecciones cortas con la tecla y el dedo indicados."]},
+ mejor:v=>`Tu mejor marca: ${v} palabras/min`,sinMarca:"Sin marca tuya todavía",
+ comunidad:"Récords de la comunidad",
+ comunidadSub:"Las marcas de las demás personas, con su nombre y su idioma. Cada modo tiene su propio podio, porque no se corre igual bajo la lluvia que en una historia.",
+ ultimas:"Últimas marcas",cargando:"Cargando…",idiomaFiltro:"Idioma",todos:"Todos",
+ cargandoModo:m=>`Cargando las marcas de ${m}…`,
+ vacioDiario:"Hoy todavía no hay marcas",vacioDiarioSub:"El desafío de hoy está esperando a la primera persona.",
+ vacio:"Todavía no hay puntuaciones",vacioSub:"Este modo está vacío de verdad. Juega una partida y estrena el podio.",
+ jugarA:m=>`Jugar a ${m}`,fallo:"No pudimos cargar los récords",
+ falloSub:"El juego sigue funcionando. Revisa la conexión y vuelve a intentarlo.",reintentar:"Intentarlo otra vez",
+ ultimasVacio:"Cuando alguien guarde una marca, aparecerá aquí.",
+ ultimasFallo:"Ahora mismo no se pudieron cargar las últimas marcas.",
+ precision:"precisión",palabrasMin:"palabras/min",
+ progreso:(n,d)=>`En este navegador, en español, llevas ${n} ${n===1?"partida":"partidas"}${d.length?` y las teclas que más se te resisten son ${d.join(", ")}`:""}. Nada de esto sale de tu aparato.`,
+ borrar:"Borrar mi progreso local",
+ borrarSeguro:"¿Borrar tu progreso de este navegador en los dos idiomas? Las marcas ya guardadas en la comunidad no se tocan.",
+ volver:"← Modos",marcador:"Marcador",segundos:"segundos",palabras:"palabras",palabra:"palabra",
+ vidas:"vidas",nivel:"nivel",linea:"línea",escribeAqui:"Escribe aquí",
+ placeholder:"Escribe aquí. Un error no se queda escrito.",
+ pistaExactas:"Tildes exactas en esta partida. La ñ también cuenta.",
+ pistaSuave:"Las tildes se ven, pero no te frenan: cancion vale por canción. La ñ sí importa.",
+ rankingTitulo:"Ranking compartido",
+ rankingDiario:f=>`Solo las marcas de hoy, ${f}, en hora de Madrid. Las mismas veinte palabras dentro de cada idioma.`,
+ rankingModo:m=>`Las mejores marcas de ${m}, por velocidad y precisión.`,
+ lluviaSub:d=>`Ritmo ${d.toLowerCase()}. Escribe la palabra marcada en rojo; no cambia hasta que la atrapes o se escape.`,
+ lluviaFin:(n,l)=>`${n} palabras atrapadas, nivel ${l}`,
+ carreraSub:d=>`Ritmo ${d.toLowerCase()}. El reloj empieza con tu primera tecla y tu coche es el rojo.`,
+ tu:"Tú",rivales:["Luna","Lobo","Viento"],carreraFin:(p,s)=>`${p}.º de 4 en ${s} segundos`,
+ tiempoTitulo:"Contrarreloj",tiempoSub:"Elige cuánto quieres correr. El tiempo empieza con tu primera tecla y se para si escondes la pestaña.",
+ tiempos:{30:"Un empujón corto.",60:"La medida clásica.",90:"Para encontrar tu ritmo."},
+ segundosDe:n=>`${n} segundos`,tiempoJuego:n=>`${n} segundos de palabras reales.`,
+ tiempoFin:(n,s)=>`${n} palabras completas en ${s} segundos`,
+ supSub:d=>`Ritmo ${d.toLowerCase()}. Cada palabra tiene su tiempo y cada vez es menos. Si la barra se vacía, se acabó.`,
+ supFin:n=>`Aguantaste ${n} ${n===1?"palabra":"palabras"}`,
+ diarioSub:f=>`Hoy es ${f}. Estas veinte palabras en español son las mismas para todo el mundo y el podio se cierra a medianoche de Madrid.`,
+ diarioFin:f=>`Las veinte palabras de hoy, ${f}`,
+ debilesNueva:"Doce palabras variadas para empezar a conocerte.",
+ debilesAviso:"Todavía no hay historial suficiente en este navegador, así que esta primera ronda es general. Cuando juegues más, saldrán tus letras difíciles de verdad.",
+ debilesFinGeneral:"Primera ronda general de teclas débiles",
+ debilesSub:d=>`Tus letras a domar: ${d.join(", ")}. Salen de tus partidas en español en este navegador, de nadie más.`,
+ debilesFin:d=>`Ronda de ${d.join(", ")}`,
+ leccionesTitulo:"Entrenamiento por teclas",leccionesSub:"Lecciones cortas, solo palabras de verdad. La tecla siguiente se hunde en rojo.",
+ leccionFin:n=>`Lección «${n}» completa`,tildeLuego:(k,d)=>`Tilde y luego ${k}, ${d}`,
+ historiaTitulo:"Historia corta",historiaSub:"Textos originales en español, sin mayúsculas ni signos que frenen. Solo tú y la historia.",
+ largos:{corto:["Corta","Una escena breve, menos de un minuto tranquilo."],medio:["Media","Un párrafo con calma para coger ritmo."],largo:["Larga","Una historia entera, para quien quiera fondo."]},
+ historiaJuego:l=>`Historia ${l.toLowerCase()}. El reloj empieza con tu primera tecla.`,
+ historiaFin:(l,s)=>`Historia ${l.toLowerCase()} terminada en ${s} segundos`,
+ fin:"Partida terminada",record:"Récord personal en este modo",
+ palabrasPorMinuto:"palabras por minuto",errores:"errores",racha:"mejor racha de teclas",
+ sinTeclas:"Esta vez no entró ninguna tecla. Prueba el ritmo tranquilo y empieza por el entrenamiento.",
+ frenaron:d=>`Las teclas que te han frenado hoy: ${d.join(", ")}. Una ronda de Teclas débiles las deja mucho más suaves.`,
+ cirujano:"Precisión de cirujano. Si quieres más guerra, sube el ritmo o prueba Supervivencia.",
+ repetirConsejo:"Buen ritmo. Repetir el mismo modo ahora, con los dedos calientes, suele regalar la mejor marca.",
+ nombre:"Tu nombre o apodo",nombreEjemplo:"Por ejemplo, Lobo",guardar:"Guardar mi marca",
+ guardarNota:"Sin correo ni contraseña, y no tiene que ser tu nombre real. Se guardan nombre o apodo, modo, idioma, velocidad y precisión.",
+ noEntra:"Esta marca no entra en la comunidad: hace falta escribir algo, al menos 50% de precisión y entre 1 y 200 palabras por minuto.",
+ otraVez:"Jugar otra vez",domar:"Domar esas teclas",verRanking:"Ver el ranking",modosBtn:"Modos",
+ apodoMal:"Pon un nombre o apodo de 2 a 20 caracteres.",guardando:"Guardando…",enviando:"Enviando tu marca…",
+ guardado:"Guardado",
+ puesto:(n,m,d)=>`Tu marca ya está en la comunidad: puesto ${n} en ${m}, en español${d?" y solo contando hoy":""}.`,
+ guardadoOk:"Tu marca ya está en la comunidad.",
+ guardarFallo:"No se pudo guardar ahora. Revisa la conexión e inténtalo otra vez.",
+ filas:["qwertyuiop","asdfghjklñ","zxcvbnm"],
+ dedos:{q:"meñique izquierdo",a:"meñique izquierdo",z:"meñique izquierdo",w:"anular izquierdo",s:"anular izquierdo",x:"anular izquierdo",e:"medio izquierdo",d:"medio izquierdo",c:"medio izquierdo",r:"índice izquierdo",f:"índice izquierdo",v:"índice izquierdo",t:"índice izquierdo",g:"índice izquierdo",b:"índice izquierdo",y:"índice derecho",h:"índice derecho",n:"índice derecho",u:"índice derecho",j:"índice derecho",m:"índice derecho",i:"medio derecho",k:"medio derecho",o:"anular derecho",l:"anular derecho",p:"meñique derecho","ñ":"meñique derecho"},
+ banco:("canción camino ventana mariposa biblioteca mañana jardín puente cuaderno relámpago nube farola mercado silencio brújula playa montaña cuadro zapato árbol luna viento cuesta río piedra viaje historia música tiempo palabra teclado familia cielo barco isla camisa llave corazón juego rápido escuela trabajo pantalla amanecer estrella carretera bicicleta horizonte sendero cosecha aventura planeta guitarra sombra verano invierno primavera otoño desayuno cafetería paraguas espejo lámpara teléfono ordenador memoria paciencia práctica velocidad precisión movimiento equilibrio constancia curiosidad imaginación aprendizaje concentración casa mesa silla puerta calle pueblo ciudad campo bosque flor hoja agua fuego tierra aire noche tarde semana gente amigo amiga madre padre hermano hermana niño niña perro gato pájaro caballo leche café fruta manzana naranja limón queso arroz sopa cena comida cocina baño cama ropa libro carta papel lápiz tinta mapa tren coche rueda motor puerto arena faro torre castillo plaza fuente parque banco tienda precio moneda regalo fiesta baile ritmo tambor piano risa sueño idea pregunta respuesta secreto tesoro candado escalera tejado chimenea huerto semilla trigo olivo naranjo romero lavanda tormenta trueno lluvia nieve hielo brisa niebla rocío aurora luciérnaga cabaña refugio mochila linterna cuerda vela ancla timón norte cerca lejos dentro fuera arriba abajo delante detrás siempre nunca también después antes ahora luego pronto temprano despacio fuerte suave claro oscuro nuevo viejo grande pequeño largo corto alto bajo feliz tranquilo valiente curioso amable sincero").split(" "),
+ carreraTextos:[
+  "la canción de la mañana cruzó la ventana y el camino se llenó de luz mientras las ruedas buscaban el puente",
+  "una brújula pequeña guiaba el viaje por la carretera y cada palabra acercaba el coche a la montaña",
+  "el viento movía las hojas del jardín y la música del río acompañaba la carrera hasta el amanecer",
+  "con paciencia y práctica los dedos encontraron su ritmo y la pantalla se llenó de palabras claras",
+  "la farola del puerto parpadeaba despacio y los coches bajaron la cuesta buscando el olor del mar"],
+ historias:{
+  corto:["la panadera abría la tienda antes que el sol y dejaba una silla junto a la puerta para quien llegara con prisa y sin desayuno",
+   "un gato dormía sobre los mapas del puerto y soñaba con barcos de papel que cruzaban la bahía sin hacer ningún ruido",
+   "la niña guardó la llave en una caja de lata y escribió en la tapa que el tesoro era volver a casa antes de la cena"],
+  medio:["cada mañana el farero subía la escalera con una taza de café y contaba los barcos que dormían en la bahía mientras las gaviotas discutían sobre el tejado y el pueblo encendía sus primeras ventanas con olor a pan y a salitre",
+   "la biblioteca del barrio tenía una mesa coja y un reloj que siempre llegaba tarde pero nadie quería arreglarlos porque entre los dos guardaban todas las tardes de lluvia y las historias que los vecinos se contaban en voz baja",
+   "el tren de la tarde cruzaba los huertos despacio y los niños corrían junto a la vía saludando a la maquinista que respondía con dos silbidos cortos y uno largo como si fuera una canción conocida por todo el valle"],
+  largo:["cuando la tormenta apagó las luces del pueblo la abuela sacó una linterna vieja y puso a cada nieto a buscar algo distinto por la casa uno encontró velas otro una radio de pilas y la pequeña apareció con un cuaderno lleno de recetas escritas a lápiz donde cada sopa tenía el nombre de una persona y cada postre guardaba la fecha de una fiesta así que cenaron a la luz de las velas leyendo en voz alta hasta que volvió la corriente y nadie quiso encender la tele",
+   "el taller de bicicletas olía a aceite y a naranjas porque el dueño desayunaba entre las ruedas y dejaba las cáscaras en una caja para que el gato no se acercara a las herramientas cada sábado enseñaba a los vecinos a arreglar pinchazos y a escuchar el ruido de la cadena antes de tocar nada decía que las máquinas avisan siempre y que la prisa es la única avería que no tiene repuesto en ninguna tienda del barrio",
+   "la cartógrafa llegó al valle con una mochila una brújula y la costumbre de preguntar el nombre de cada piedra los pastores le enseñaron senderos que no salían en ningún papel y la maestra le prestó los cuadernos donde los niños dibujaban el río en invierno al final del verano su mapa tenía montañas y puentes pero también la sombra buena para dormir la siesta y el banco donde mejor se veía salir la luna sobre los huertos"]},
+ lecciones:[
+  {id:"central",name:"Fila central",desc:"Solo letras de la fila donde descansan los dedos.",words:["sala","gala","hada","daga","alas","falla","salsa","gafas","saga","hadas","fallas","salas"]},
+  {id:"superior",name:"Fila superior",desc:"Solo letras de arriba, sin bajar la vista.",words:["puerto","equipo","quiero","perro","torre","quieto","porque","propio","repetir","quiere","puro","tipo"]},
+  {id:"inferior",name:"Bajar y volver",desc:"Palabras que bajan mucho a la fila de abajo y regresan al centro.",words:["casa","mano","luna","camino","zapato","cabeza","manzana","ventana","cabaña","zapatos","canción","banana"]},
+  {id:"frecuentes",name:"Palabras frecuentes",desc:"Las que más aparecen cuando escribes cada día.",words:["canción","día","casa","tiempo","gracias","mañana","quiero","puedes","familia","trabajo","siempre","después"]},
+  {id:"tildes",name:"Tildes y ñ",desc:"Aquí las tildes y la ñ siempre cuentan exactas.",words:["canción","niño","árbol","río","mañana","jardín","teléfono","música","camión","uña","rápido","corazón"],exact:true}]
+},
+en:{
+ locale:"en-GB",brand:"Type Fast",teclaLogo:"A",ranking:"Ranking",
+ pie:"Eight modes in Spanish and English, with no accounts. Your progress stays in your browser; the community only needs a name or nickname.",
+ heroH:"Fingers learn by playing.",
+ heroP:"Eight modes in English to type faster with fewer mistakes, without stopping to delete. Real words, real texts and a podium with everyone else.",
+ teclasHero:[..."ASDFGHJKL"],espacio:"space",ritmo:"Pace",ritmoSub:"Rain, rivals and survival",
+ exactas:"",exactasSub:"",
+ dificultades:{tranquilo:"Gentle",normal:"Normal",rapido:"Fast"},
+ modos:{
+  lluvia:["Word rain","Catch every word before it crosses the line. You have three lives and the rain speeds up."],
+  diario:["Daily challenge","The same twenty words for everyone, today. Tomorrow, new ones."],
+  carrera:["Car race","Type the text and overtake Moon, Wolf and Wind."],
+  contrarreloj:["Time trial","Thirty, sixty or ninety seconds of words."],
+  supervivencia:["Survival","Every word gives you less time than the one before. Hold on."],
+  debiles:["Weak keys","Practice with the letters that resist you most, according to your own browser."],
+  historia:["Short story","One calm, flowing text with no capitals or punctuation to slow you down."],
+  entrenamiento:["Key training","Short lessons with the next key and finger shown."]},
+ mejor:v=>`Your best: ${v} words/min`,sinMarca:"No score of yours yet",
+ comunidad:"Community records",
+ comunidadSub:"Everyone else's scores, with their name and language. Every mode has its own podium, because racing in the rain is not racing through a story.",
+ ultimas:"Latest scores",cargando:"Loading…",idiomaFiltro:"Language",todos:"Everyone",
+ cargandoModo:m=>`Loading ${m} scores…`,
+ vacioDiario:"No scores today yet",vacioDiarioSub:"Today's challenge is waiting for its first player.",
+ vacio:"No scores yet",vacioSub:"This mode really is empty. Play a round and open the podium.",
+ jugarA:m=>`Play ${m}`,fallo:"We could not load the records",
+ falloSub:"The game still works. Check your connection and try again.",reintentar:"Try again",
+ ultimasVacio:"When someone saves a score, it will appear here.",
+ ultimasFallo:"The latest scores could not be loaded right now.",
+ precision:"accuracy",palabrasMin:"words/min",
+ progreso:(n,d)=>`In this browser, in English, you have played ${n} ${n===1?"round":"rounds"}${d.length?` and the keys that resist you most are ${d.join(", ")}`:""}. None of this leaves your device.`,
+ borrar:"Delete my local progress",
+ borrarSeguro:"Delete your progress in this browser in both languages? Scores already saved in the community stay untouched.",
+ volver:"← Modes",marcador:"Score",segundos:"seconds",palabras:"words",palabra:"word",
+ vidas:"lives",nivel:"level",linea:"line",escribeAqui:"Type here",
+ placeholder:"Type here. A mistake never stays on screen.",
+ pistaExactas:"",pistaSuave:"Real English words, no capitals and no punctuation to slow you down.",
+ rankingTitulo:"Shared ranking",
+ rankingDiario:f=>`Only today's scores, ${f}, Madrid time. The same twenty words within each language.`,
+ rankingModo:m=>`The best ${m} scores, by speed and accuracy.`,
+ lluviaSub:d=>`${d} pace. Type the word marked in red; it will not change until you catch it or it escapes.`,
+ lluviaFin:(n,l)=>`${n} words caught, level ${l}`,
+ carreraSub:d=>`${d} pace. The clock starts with your first key and your car is the red one.`,
+ tu:"You",rivales:["Moon","Wolf","Wind"],carreraFin:(p,s)=>`Number ${p} of 4 in ${s} seconds`,
+ tiempoTitulo:"Time trial",tiempoSub:"Choose how long to run. Time starts with your first key and pauses if you hide the tab.",
+ tiempos:{30:"A short push.",60:"The classic measure.",90:"Time to find your rhythm."},
+ segundosDe:n=>`${n} seconds`,tiempoJuego:n=>`${n} seconds of real words.`,
+ tiempoFin:(n,s)=>`${n} whole words in ${s} seconds`,
+ supSub:d=>`${d} pace. Every word has its own time and it keeps shrinking. If the bar empties, it is over.`,
+ supFin:n=>`You survived ${n} ${n===1?"word":"words"}`,
+ diarioSub:f=>`Today is ${f}. These twenty English words are the same for everyone and the podium closes at midnight in Madrid.`,
+ diarioFin:f=>`Today's twenty words, ${f}`,
+ debilesNueva:"Twelve varied words while we get to know your fingers.",
+ debilesAviso:"There is not enough history in this browser yet, so this first round is general. Play a little more and your real tricky letters will show up.",
+ debilesFinGeneral:"First general weak keys round",
+ debilesSub:d=>`Your letters to tame: ${d.join(", ")}. They come from your English rounds in this browser, nobody else's.`,
+ debilesFin:d=>`A round of ${d.join(", ")}`,
+ leccionesTitulo:"Key training",leccionesSub:"Short lessons, real words only. The next key sinks in red.",
+ leccionFin:n=>`Lesson "${n}" complete`,tildeLuego:(k,d)=>`${k}, ${d}`,
+ historiaTitulo:"Short story",historiaSub:"Original English texts with no capitals or punctuation to slow you down. Just you and the story.",
+ largos:{corto:["Short","A brief scene, under a calm minute."],medio:["Medium","One unhurried paragraph to find a rhythm."],largo:["Long","A whole story, for players who want distance."]},
+ historiaJuego:l=>`${l} story. The clock starts with your first key.`,
+ historiaFin:(l,s)=>`${l} story finished in ${s} seconds`,
+ fin:"Round finished",record:"Personal record in this mode",
+ palabrasPorMinuto:"words per minute",errores:"mistakes",racha:"best key streak",
+ sinTeclas:"No key landed this time. Try the gentle pace and start with key training.",
+ frenaron:d=>`The keys that slowed you down today: ${d.join(", ")}. One round of Weak keys will soften them up.`,
+ cirujano:"Surgeon accuracy. If you want a fight, raise the pace or try Survival.",
+ repetirConsejo:"Good rhythm. Repeating the same mode now, with warm fingers, often brings the best score.",
+ nombre:"Your name or nickname",nombreEjemplo:"For example, Wolf",guardar:"Save my score",
+ guardarNota:"No email, no password, and it does not have to be your real name. We save name or nickname, mode, language, speed and accuracy.",
+ noEntra:"This score does not enter the community: you need to type something, at least 50% accuracy and between 1 and 200 words per minute.",
+ otraVez:"Play again",domar:"Tame those keys",verRanking:"See the ranking",modosBtn:"Modes",
+ apodoMal:"Use a name or nickname of 2 to 20 characters.",guardando:"Saving…",enviando:"Sending your score…",
+ guardado:"Saved",
+ puesto:(n,m,d)=>`Your score is in the community: number ${n} in ${m}, in English${d?" and counting today only":""}.`,
+ guardadoOk:"Your score is in the community.",
+ guardarFallo:"It could not be saved now. Check your connection and try again.",
+ filas:["qwertyuiop","asdfghjkl","zxcvbnm"],
+ dedos:{q:"left little finger",a:"left little finger",z:"left little finger",w:"left ring finger",s:"left ring finger",x:"left ring finger",e:"left middle finger",d:"left middle finger",c:"left middle finger",r:"left index finger",f:"left index finger",v:"left index finger",t:"left index finger",g:"left index finger",b:"left index finger",y:"right index finger",h:"right index finger",n:"right index finger",u:"right index finger",j:"right index finger",m:"right index finger",i:"right middle finger",k:"right middle finger",o:"right ring finger",l:"right ring finger",p:"right little finger"},
+ banco:("song road window butterfly library morning garden bridge notebook lightning cloud lantern market silence compass beach mountain picture shoe tree moon wind slope river stone journey story music time word keyboard family sky boat island shirt key heart game fast school work screen sunrise star highway bicycle horizon path harvest adventure planet guitar shadow summer winter spring autumn breakfast cafe umbrella mirror lamp phone computer memory patience practice speed accuracy movement balance patience curiosity imagination learning focus house table chair door street village city field forest flower leaf water fire earth air night evening week people friend mother father brother sister child dog cat bird horse milk coffee fruit apple orange lemon cheese rice soup dinner food kitchen bath bed clothes book letter paper pencil ink map train car wheel motor harbour sand lighthouse tower castle square fountain park bench shop price coin gift party dance rhythm drum piano laugh dream idea question answer secret treasure lock stairs roof orchard seed wheat olive rosemary lavender storm thunder rain snow ice breeze fog dew dawn firefly cabin shelter backpack torch rope candle anchor north near far inside outside above below before behind always never also after now later soon early slowly strong soft clear dark new old large small long short high low happy calm brave curious kind honest").split(" ").filter((w,i,a)=>a.indexOf(w)===i),
+ carreraTextos:[
+  "the morning song crossed the window and the road filled with light while the wheels looked for the bridge",
+  "a small compass guided the journey along the highway and every word brought the car closer to the mountain",
+  "the wind moved the leaves in the garden and the music of the river followed the race until sunrise",
+  "with patience and practice the fingers found their rhythm and the screen filled with clear words",
+  "the harbour lantern blinked slowly and the cars rolled down the slope looking for the smell of the sea"],
+ historias:{
+  corto:["the baker opened the shop before the sun and left a chair by the door for anyone arriving in a hurry without breakfast",
+   "a cat slept on the harbour maps and dreamed of paper boats crossing the bay without making a single sound",
+   "the girl kept the key in a tin box and wrote on the lid that the treasure was getting home before dinner"],
+  medio:["every morning the lighthouse keeper climbed the stairs with a cup of coffee and counted the boats sleeping in the bay while the gulls argued on the roof and the village lit its first windows with the smell of bread and salt",
+   "the neighbourhood library had a wobbly table and a clock that was always late but nobody wanted to fix them because between them they kept every rainy afternoon and the stories neighbours told each other in low voices",
+   "the afternoon train crossed the orchards slowly and the children ran beside the track waving at the driver who answered with two short whistles and one long one as if it were a song the whole valley knew"],
+  largo:["when the storm put out the village lights grandmother found an old torch and sent every grandchild to look for something different around the house one found candles another a battery radio and the youngest appeared with a notebook full of recipes written in pencil where every soup carried the name of a person and every dessert kept the date of a party so they ate by candlelight reading aloud until the power came back and nobody wanted to turn on the television",
+   "the bicycle workshop smelled of oil and oranges because the owner ate breakfast among the wheels and left the peel in a box so the cat would stay away from the tools every saturday he taught the neighbours to fix punctures and to listen to the chain before touching anything he said that machines always warn you and that hurry is the only breakdown with no spare part in any shop in the neighbourhood",
+   "the map maker came to the valley with a backpack a compass and the habit of asking the name of every stone the shepherds showed her paths that appeared on no paper and the teacher lent her the notebooks where the children drew the river in winter by the end of summer her map had mountains and bridges but also the good shade for an afternoon nap and the bench with the best view of the moon rising over the orchards"]},
+ lecciones:[
+  {id:"home",name:"Home row",desc:"Only letters from the row where your fingers rest.",words:["salad","glass","flask","flags","falls","halls","flash","glad","dash","salads","flasks","hall"]},
+  {id:"top",name:"Top row",desc:"Only letters from the top row, eyes up.",words:["type","power","quiet","tower","poetry","write","quote","proper","upper","pretty","worry","equip"]},
+  {id:"bottom",name:"Down and back",desc:"Words that dive to the bottom row and return to the middle.",words:["come","moon","name","zoom","maze","cabin","canvas","common","bounce","banana","bronze","vacuum"]},
+  {id:"common",name:"Everyday words",desc:"The words that show up most when you write.",words:["time","people","thanks","morning","family","always","because","friend","little","before","really","together"]},
+  {id:"tricky",name:"Tricky letters",desc:"Quick visits to q, z, x and j so they stop surprising you.",words:["quick","jazz","box","jump","zebra","puzzle","jacket","quartz","oxygen","jungle","breeze","fox"]}]
+}};
+
+const almacen={
+ get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+ texto(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},
+ ponTexto(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+const guardados=almacen.get("escribe-rapido-ajustes",null);
+let ajustes=Object.assign({exactas:false,dificultad:"normal",
+  idioma:(navigator.language||"").toLowerCase().startsWith("en")?"en":"es"},guardados||{});
+if(!DIFICULTAD[ajustes.dificultad])ajustes.dificultad="normal";
+if(!IDIOMAS[ajustes.idioma])ajustes.idioma="es";
+const progresoVacio=()=>({mejores:{},teclas:{},partidas:0});
+let progreso=almacen.get("escribe-rapido-progreso",null);
+if(!progreso||!progreso.es||!progreso.en)progreso={es:progresoVacio(),en:progresoVacio()};
+const guardaAjustes=()=>almacen.set("escribe-rapido-ajustes",ajustes);
+const guardaProgreso=()=>almacen.set("escribe-rapido-progreso",progreso);
+const T=()=>IDIOMAS[session?.lang||ajustes.idioma];
+const fmt=(n,d=1)=>Number(n).toLocaleString(T().locale,{minimumFractionDigits:d,maximumFractionDigits:d});
+const nombreModo=(id,lang=ajustes.idioma)=>IDIOMAS[lang].modos[id]?.[0]||id;
+
+let session=null,timers=[],frames=[];
 function clearWork(){timers.forEach(clearInterval);timers=[];frames.forEach(cancelAnimationFrame);frames=[]}
 function every(fn,ms){const id=setInterval(fn,ms);timers.push(id);return id}
-function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
-function baseChar(c){return c.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+document.addEventListener("visibilitychange",()=>{
+  if(!session||!session.startedAt||session.finished)return;
+  if(document.hidden&&!session.pauseStarted)session.pauseStarted=Date.now();
+  else if(!document.hidden&&session.pauseStarted){session.pausedTotal+=Date.now()-session.pauseStarted;session.pauseStarted=null}
+});
+function elapsed(){
+  if(!session||!session.startedAt)return 0;
+  if(session.finalElapsed!=null)return session.finalElapsed;
+  return Math.max(0,((session.pauseStarted||Date.now())-session.startedAt-session.pausedTotal)/1000);
+}
+const wpm=()=>{const s=elapsed();return s>0?(session.correct/5)/(s/60):0};
+const accuracy=()=>{const n=session.correct+session.errors;return n?session.correct/n*100:100};
+function newSession(mode,exact,replay=null){
+  const lang=ajustes.idioma;
+  session={mode,lang,exact:lang==="es"?!!exact:false,replay,correct:0,errors:0,streak:0,bestStreak:0,
+    startedAt:null,pausedTotal:0,pauseStarted:null,finalElapsed:null,finished:false,saving:false,saved:false,fallos:{}};
+  return session;
+}
+function baseChar(c){return c==="ñ"?"ñ":c.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function sameChar(typed,expected,exact){
-  typed=typed.toLocaleLowerCase("es"); expected=expected.toLocaleLowerCase("es");
+  typed=typed.toLocaleLowerCase("es");expected=expected.toLocaleLowerCase("es");
   if(exact)return typed===expected;
   if(expected==="ñ"||typed==="ñ")return typed===expected;
   return baseChar(typed)===baseChar(expected);
 }
-function elapsed(){return session?.start?Math.max(0,(Date.now()-session.start)/1000):0}
-function wpm(){const s=elapsed();return s>0?(session.correct/5)/(s/60):0}
-function accuracy(){const n=session.correct+session.errors;return n?session.correct/n*100:100}
-function fmt(n,d=1){return Number(n).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d})}
-function newSession(mode,exact=exactAccents){session={mode,exact,correct:0,errors:0,start:null,finished:false,saving:false,saved:false};return session}
-function statsHtml(extra=""){return `<div class="stats" aria-label="Marcador">
-  <div class="stat"><b id="statWpm">0</b><span>palabras/min</span></div>
-  <div class="stat"><b id="statAcc">100%</b><span>precisión</span></div>${extra}</div>`}
-function paintStats(){const a=$("#statWpm"),b=$("#statAcc");if(a)a.textContent=fmt(wpm(),0);if(b)b.textContent=fmt(accuracy(),0)+"%"}
+function register(typed,expected){
+  if(session.finished)return false;
+  if(!session.startedAt)session.startedAt=Date.now();
+  const ok=sameChar(typed,expected,session.exact);
+  const tecla=baseChar(expected.toLocaleLowerCase("es"));
+  if(ok){session.correct++;session.streak++;session.bestStreak=Math.max(session.bestStreak,session.streak)}
+  else{session.errors++;session.streak=0;if(tecla!==" ")session.fallos[tecla]=(session.fallos[tecla]||0)+1}
+  if(tecla!==" "){
+    const p=progreso[session.lang],t=p.teclas[tecla]||(p.teclas[tecla]={ok:0,err:0});
+    if(ok)t.ok++;else t.err++;guardaProgreso();
+  }
+  paintStats();return ok;
+}
+function finish(detail){
+  if(!session||session.finished)return;
+  session.finalElapsed=elapsed();session.finished=true;clearWork();result(detail);
+}
+function teclasDebiles(lang=ajustes.idioma,n=5){
+  return Object.entries(progreso[lang].teclas).filter(([,t])=>t.err>0)
+    .sort((a,b)=>b[1].err-a[1].err||(b[1].err/(b[1].ok+b[1].err))-(a[1].err/(a[1].ok+a[1].err)))
+    .slice(0,n).map(([k])=>k);
+}
+function baraja(a,rng=Math.random){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function cola(pool,rng=Math.random){
+  let q=[],ultima=null;
+  return{
+    siguiente(){if(!q.length){q=baraja(pool,rng);if(q[0]===ultima&&q.length>1)[q[0],q[1]]=[q[1],q[0]]}ultima=q.shift();return ultima},
+    mira(n){while(q.length<n){const e=baraja(pool,rng);if(e[0]===(q[q.length-1]||ultima)&&e.length>1)[e[0],e[1]]=[e[1],e[0]];q.push(...e)}return q.slice(0,n)}
+  };
+}
+function rngSemilla(texto){
+  let h=2166136261;for(const c of texto){h^=c.codePointAt(0);h=Math.imul(h,16777619)}
+  return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+}
+const TZ="Europe/Madrid";
+function partesMadrid(fecha=new Date()){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"})
+    .formatToParts(fecha).map(x=>[x.type,x.value]));
+  return{a:+p.year,m:+p.month,d:+p.day};
+}
+function desfaseMadrid(ms){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",
+    hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+  return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-ms;
+}
+function medianocheMadrid(a,m,d){let ms=Date.UTC(a,m-1,d);for(let i=0;i<3;i++)ms=Date.UTC(a,m-1,d)-desfaseMadrid(ms);return new Date(ms)}
+function diaMadrid(){
+  const{a,m,d}=partesMadrid();
+  const sig=new Date(Date.UTC(a,m-1,d+1));
+  return{clave:`${a}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`,
+    desde:medianocheMadrid(a,m,d),
+    hasta:medianocheMadrid(sig.getUTCFullYear(),sig.getUTCMonth()+1,sig.getUTCDate()),
+    bonita:new Intl.DateTimeFormat(T().locale,{timeZone:TZ,weekday:"long",day:"numeric",month:"long"}).format(new Date())};
+}
+const fechaCorta=iso=>new Intl.DateTimeFormat(IDIOMAS[ajustes.idioma].locale,{timeZone:TZ,day:"numeric",month:"short"}).format(new Date(iso));
+
+function statsHtml(extra=""){const t=T();return `<div class="stats" aria-label="${esc(t.marcador)}">
+  <div class="stat"><b id="statWpm">0</b><span>${esc(t.palabrasMin)}</span></div>
+  <div class="stat"><b id="statAcc">100%</b><span>${esc(t.precision)}</span></div>${extra}</div>`}
+function paintStats(){const a=$("#statWpm"),b=$("#statAcc");if(a&&session)a.textContent=fmt(wpm(),0);if(b&&session)b.textContent=fmt(accuracy(),0)+"%"}
 function shell(title,subtitle,body,extra=""){
-  app.innerHTML=`<section class="panel"><div class="topbar"><div><button class="back" id="back" type="button">← Modos</button>
+  app.innerHTML=`<section class="panel"><div class="topbar"><div><button class="back" id="back" type="button">${esc(T().volver)}</button>
   <h1 class="title">${esc(title)}</h1><p class="subtitle">${esc(subtitle)}</p></div>${statsHtml(extra)}</div>${body}</section>`;
   $("#back").onclick=home;
 }
+function typeBox(){
+  const t=T();
+  return `<input class="typebox" id="typeInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(t.escribeAqui)}" placeholder="${esc(t.placeholder)}">
+  <p class="hint">${esc(session?.exact?t.pistaExactas:t.pistaSuave)}</p>`;
+}
+const charsHtml=(text,pos)=>[...text].map((c,i)=>`<span class="${i<pos?"done":i===pos?"current":""}">${esc(c)}</span>`).join("");
 function capture(handler){
-  const input=$("#typeInput"); if(!input)return;
+  const input=$("#typeInput");if(!input)return;
   input.addEventListener("beforeinput",e=>{
-    e.preventDefault();
-    if(e.inputType==="insertText"&&e.data){[...e.data].forEach(handler)}
+    if(e.inputType==="insertText"&&e.data){e.preventDefault();[...e.data].forEach(handler)}
+    else if(e.inputType!=="insertCompositionText")e.preventDefault();
   });
-  input.addEventListener("keydown",e=>{
-    if(["Backspace","Delete"].includes(e.key))e.preventDefault();
+  input.addEventListener("compositionend",e=>{input.value="";if(e.data)[...e.data].forEach(handler)});
+  input.addEventListener("keydown",e=>{if(["Backspace","Delete"].includes(e.key))e.preventDefault()});
+  const panel=input.closest(".panel");
+  if(panel)panel.addEventListener("pointerdown",e=>{
+    if(!e.target.closest("button,input,select,label,a"))setTimeout(()=>input.focus({preventScroll:true}),0);
   });
   input.focus({preventScroll:true});
 }
-function typeBox(placeholder="Escribe aquí. Un error no se queda escrito."){
-  return `<input class="typebox" id="typeInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Escribe aquí" placeholder="${esc(placeholder)}">
-  <p class="hint">${session?.exact?"Tildes exactas en esta partida.":"Las tildes se ven, pero no te frenan: cancion vale por canción."} La ñ sí importa.</p>`;
+function aplicaIdioma(){
+  const t=IDIOMAS[ajustes.idioma];
+  document.documentElement.lang=ajustes.idioma;
+  document.title=t.brand;$("#brandName").textContent=t.brand;
+  $("#logoKey").textContent=t.teclaLogo;$("#pie").textContent=t.pie;
+  $("#navRanking").textContent=t.ranking;
+  document.querySelectorAll("[data-idioma]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.idioma===ajustes.idioma));
 }
-function charsHtml(text,pos){
-  return [...text].map((c,i)=>`<span class="${i<pos?"done":i===pos?"current":""}">${esc(c)}</span>`).join("");
+
+/* Comunidad: una lógica, caché breve, filtros por modo e idioma */
+const cache=new Map();
+async function conCache(clave,fn){
+  const v=cache.get(clave);
+  if(v&&Date.now()-v.t<30000)return v.datos;
+  const datos=await fn();cache.set(clave,{t:Date.now(),datos});return datos;
 }
-function register(typed,expected){
-  if(!session.start)session.start=Date.now();
-  const ok=sameChar(typed,expected,session.exact);
-  if(ok)session.correct++;else session.errors++;
-  paintStats();return ok;
+const cabeceras={apikey:SUPABASE_PUBLIC_KEY,Authorization:`Bearer ${SUPABASE_PUBLIC_KEY}`};
+function consultaModo(modo,filtro="todos"){
+  const q=new URLSearchParams({select:"nickname,mode,language,wpm,accuracy,created_at",mode:`eq.${modo}`,order:"wpm.desc,accuracy.desc",limit:"20"});
+  if(filtro!=="todos")q.set("language",`eq.${filtro}`);
+  if(modo==="diario"){const d=diaMadrid();q.append("created_at",`gte.${d.desde.toISOString()}`);q.append("created_at",`lt.${d.hasta.toISOString()}`)}
+  return q;
+}
+const traeRanking=(modo,filtro)=>conCache(`rank:${modo}:${filtro}`+(modo==="diario"?":"+diaMadrid().clave:""),async()=>{
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/typing_ranking?${consultaModo(modo,filtro)}`,{headers:cabeceras});
+  if(!r.ok)throw new Error("ranking");return r.json();
+});
+const traeUltimas=()=>conCache("ultimas",async()=>{
+  const q=new URLSearchParams({select:"nickname,mode,language,wpm,accuracy,created_at",order:"created_at.desc",limit:"6"});
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/typing_ranking?${q}`,{headers:cabeceras});
+  if(!r.ok)throw new Error("ultimas");return r.json();
+});
+function filasHtml(rows){
+  const t=IDIOMAS[ajustes.idioma];
+  const det=x=>`${ETIQUETA_IDIOMA[x.language]||x.language||"Español"} · ${fmt(x.accuracy)}% ${t.precision} · ${fechaCorta(x.created_at)}`;
+  let html="";
+  if(rows.length>=3){
+    const puesto=(x,n,clase)=>`<div class="puesto ${clase}"><div class="num">${n}</div><div class="quien">${esc(x.nickname)}</div>
+      <div class="vel">${fmt(x.wpm)}</div><div class="det">${esc(t.palabrasMin)}<br>${esc(det(x))}</div></div>`;
+    html+=`<div class="podio">${puesto(rows[1],2,"plata")}${puesto(rows[0],1,"oro")}${puesto(rows[2],3,"")}</div>`;
+  }
+  const resto=rows.length>=3?rows.slice(3):rows,base=rows.length>=3?4:1;
+  if(resto.length)html+=`<div class="lista">${resto.map((x,i)=>`<div class="fila">
+    <span class="pos">${base+i}</span>
+    <span class="quien-fila">${esc(x.nickname)}<small>${esc(ETIQUETA_IDIOMA[x.language]||"Español")} · ${fechaCorta(x.created_at)}</small></span>
+    <span class="dato"><b>${fmt(x.wpm)}</b><span>${esc(t.palabrasMin)}</span></span>
+    <span class="dato"><b>${fmt(x.accuracy)}%</b><span>${esc(t.precision)}</span></span></div>`).join("")}</div>`;
+  return html;
+}
+function rankingWidget(contenedor,limite,modoInicial="lluvia",alCambiar=null){
+  const t=IDIOMAS[ajustes.idioma];
+  const estado={modo:modoInicial,filtro:"todos",token:0};
+  contenedor.innerHTML=`
+    <div class="pestanas" role="group" aria-label="${esc(t.rankingTitulo)}">${MODOS.map(m=>
+      `<button class="pestana" type="button" data-rank-mode="${m.id}" aria-pressed="${m.id===estado.modo}">${esc(nombreModo(m.id))}</button>`).join("")}</div>
+    <div class="filtro-idioma" role="group" aria-label="${esc(t.idiomaFiltro)}"><span class="que">${esc(t.idiomaFiltro)}</span>
+      ${[["todos",t.todos],["es","Español"],["en","English"]].map(([id,n])=>
+      `<button class="pestana" type="button" data-rank-lang="${id}" aria-pressed="${id==="todos"}">${esc(n)}</button>`).join("")}</div>
+    <div data-rank-body></div>`;
+  const cuerpo=contenedor.querySelector("[data-rank-body]");
+  async function pinta(){
+    const token=++estado.token,{modo,filtro}=estado;
+    cuerpo.innerHTML=`<div class="vacio">${esc(t.cargandoModo(nombreModo(modo)))}</div>`;
+    try{
+      const rows=(await traeRanking(modo,filtro)).slice(0,limite);
+      if(estado.token!==token||!cuerpo.isConnected)return;
+      cuerpo.innerHTML=rows.length?filasHtml(rows)
+        :`<div class="vacio"><b>${esc(modo==="diario"?t.vacioDiario:t.vacio)}</b>${esc(modo==="diario"?t.vacioDiarioSub:t.vacioSub)}
+          <div class="actions"><button class="primary" data-jugar="${modo}" type="button">${esc(t.jugarA(nombreModo(modo)))}</button></div></div>`;
+    }catch(e){
+      if(estado.token!==token||!cuerpo.isConnected)return;
+      cuerpo.innerHTML=`<div class="vacio"><b>${esc(t.fallo)}</b>${esc(t.falloSub)}
+        <div class="actions"><button class="primary" data-reintentar type="button">${esc(t.reintentar)}</button></div></div>`;
+    }
+    cuerpo.querySelectorAll("[data-jugar]").forEach(b=>b.onclick=()=>startMode(b.dataset.jugar));
+    const r=cuerpo.querySelector("[data-reintentar]");if(r)r.onclick=()=>{cache.clear();pinta()};
+  }
+  contenedor.querySelectorAll("[data-rank-mode]").forEach(b=>b.onclick=()=>{
+    estado.modo=b.dataset.rankMode;
+    contenedor.querySelectorAll("[data-rank-mode]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    if(alCambiar)alCambiar(estado.modo);pinta();
+  });
+  contenedor.querySelectorAll("[data-rank-lang]").forEach(b=>b.onclick=()=>{
+    estado.filtro=b.dataset.rankLang;
+    contenedor.querySelectorAll("[data-rank-lang]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    pinta();
+  });
+  if(alCambiar)alCambiar(estado.modo);
+  pinta();
+}
+async function pintarUltimas(cuerpo){
+  const t=IDIOMAS[ajustes.idioma];
+  try{
+    const rows=await traeUltimas();
+    if(!cuerpo.isConnected)return;
+    cuerpo.innerHTML=rows.length?`<div class="tira">${rows.map(x=>`<div class="tarjetita">
+      <div class="quien">${esc(x.nickname)}</div>
+      <div class="que">${esc(nombreModo(x.mode))} · ${esc(ETIQUETA_IDIOMA[x.language]||"Español")} · ${fechaCorta(x.created_at)} · ${fmt(x.accuracy)}% ${esc(t.precision)}</div>
+      <div class="vel">${fmt(x.wpm)} ${esc(t.palabrasMin)}</div></div>`).join("")}</div>`
+      :`<p class="hint">${esc(t.ultimasVacio)}</p>`;
+  }catch(e){if(cuerpo.isConnected)cuerpo.innerHTML=`<p class="hint">${esc(t.ultimasFallo)}</p>`}
 }
 
 function home(){
-  clearWork();session=null;
+  clearWork();session=null;aplicaIdioma();
+  const t=IDIOMAS[ajustes.idioma],p=progreso[ajustes.idioma];
+  const debiles=teclasDebiles(ajustes.idioma,4).map(k=>k.toUpperCase());
   app.innerHTML=`
-  <section class="hero">
-    <h1>Los dedos aprenden jugando.</h1>
-    <p>Cuatro modos en español para escribir más rápido y con menos errores, sin parar a borrar y sin que las tildes te frenen.</p>
-    <label class="setting"><input id="exact" type="checkbox" ${exactAccents?"checked":""}>
-      <span><b>Pedir las tildes exactas</b><small>Desactivado, cancion vale por canción.</small></span></label>
+  <section class="mesa">
+    <h1>${esc(t.heroH)}</h1><p class="entrada">${esc(t.heroP)}</p>
+    <div class="teclado-hero" aria-hidden="true">
+      <div class="fila-teclas">${t.teclasHero.map((k,i)=>`<span class="tecla pulsa ${k==="Ñ"?"ene":""}" style="animation-delay:${i*0.14}s"><small>${"FJ".includes(k)?"·":""}</small>${k}</span>`).join("")}</div>
+      <div class="fila-teclas"><span class="tecla espacio">${esc(t.espacio)}</span></div>
+    </div>
+    <div class="ajustes">
+      <div class="ajuste"><span class="que">${esc(t.ritmo)}<small>${esc(t.ritmoSub)}</small></span>
+        <span class="segmento" role="group" aria-label="${esc(t.ritmo)}">${Object.keys(DIFICULTAD).map(id=>
+          `<button type="button" data-dificultad="${id}" aria-pressed="${ajustes.dificultad===id}">${esc(t.dificultades[id])}</button>`).join("")}</span></div>
+      ${ajustes.idioma==="es"?`<label class="ajuste"><input id="exact" type="checkbox" ${ajustes.exactas?"checked":""}>
+        <span class="que">${esc(t.exactas)}<small>${esc(t.exactasSub)}</small></span></label>`:""}
+    </div>
   </section>
-  <section class="modes" aria-label="Modos de juego">
-    ${[
-      ["lluvia","雨","Lluvia de palabras","Atrapa cada palabra antes de que cruce la línea. Tienes tres vidas."],
-      ["carrera","走","Carrera de coches","Escribe el texto y adelanta a Luna, Lobo y Viento."],
-      ["contrarreloj","時","Contrarreloj","Treinta, sesenta o noventa segundos de palabras."],
-      ["entrenamiento","指","Entrenamiento por teclas","Lecciones cortas con la tecla y el dedo indicados."]
-    ].map(m=>`<button class="mode" type="button" data-mode="${m[0]}"><span class="glyph">${m[1]}</span><span><h2>${m[2]}</h2><p>${m[3]}</p></span><span class="arrow">→</span></button>`).join("")}
+  <section class="modos" aria-label="${esc(t.modosBtn)}">
+    ${MODOS.map(m=>{const b=p.mejores[m.id];return `<button class="modo ${m.grande?"grande":""}" type="button" data-mode="${m.id}" style="--c:${m.c};--c-suave:${m.s}">
+      <span class="icono">${icono(m.id)}</span><h2>${esc(t.modos[m.id][0])}</h2><p>${esc(t.modos[m.id][1])}</p>
+      <span class="marca ${b?"":"sin"}">${esc(b?t.mejor(fmt(b.wpm)):t.sinMarca)}</span></button>`}).join("")}
   </section>
-  <div class="home-note"><p>El ranking es el mismo para todas las personas. Al terminar, guarda tu marca solo con un apodo.</p>
-  <button class="primary" id="homeRanking" type="button">Ver el ranking</button></div>`;
-  $("#exact").onchange=e=>exactAccents=e.target.checked;
-  $("#homeRanking").onclick=()=>ranking("lluvia");
+  <section class="comunidad" aria-label="${esc(t.comunidad)}">
+    <h2>${esc(t.comunidad)}</h2><p class="sub">${esc(t.comunidadSub)}</p>
+    <div id="comunidadWidget"></div>
+    <div class="ultimas"><h3>${esc(t.ultimas)}</h3><div id="ultimasBody"><p class="hint">${esc(t.cargando)}</p></div></div>
+  </section>
+  ${p.partidas?`<div class="progreso-local"><p>${esc(t.progreso(p.partidas,debiles))}</p>
+    <button class="enlace" id="borrarProgreso" type="button">${esc(t.borrar)}</button></div>`:""}`;
+  const exact=$("#exact");if(exact)exact.onchange=e=>{ajustes.exactas=e.target.checked;guardaAjustes()};
+  document.querySelectorAll("[data-dificultad]").forEach(b=>b.onclick=()=>{
+    ajustes.dificultad=b.dataset.dificultad;guardaAjustes();
+    document.querySelectorAll("[data-dificultad]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  });
   document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>startMode(b.dataset.mode));
+  rankingWidget($("#comunidadWidget"),10,"lluvia");
+  pintarUltimas($("#ultimasBody"));
+  const borrar=$("#borrarProgreso");
+  if(borrar)borrar.onclick=()=>{
+    if(confirm(t.borrarSeguro)){progreso={es:progresoVacio(),en:progresoVacio()};guardaProgreso();home()}
+  };
 }
-function startMode(mode){
+function ranking(modo="lluvia"){
+  clearWork();session=null;aplicaIdioma();
+  const t=IDIOMAS[ajustes.idioma];
+  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">${esc(t.volver)}</button>
+  <h1 class="title">${esc(t.rankingTitulo)}</h1><p class="subtitle" id="rankSub"></p>
+  <div id="rankingWidget"></div>
+  <div class="ultimas"><h3>${esc(t.ultimas)}</h3><div id="ultimasBody"><p class="hint">${esc(t.cargando)}</p></div></div></section>`;
+  $("#back").onclick=home;
+  rankingWidget($("#rankingWidget"),20,modo,m=>{
+    $("#rankSub").textContent=m==="diario"?t.rankingDiario(diaMadrid().bonita):t.rankingModo(nombreModo(m));
+  });
+  pintarUltimas($("#ultimasBody"));
+}
+function startMode(modo){
   clearWork();
-  if(mode==="lluvia")rainGame();
-  if(mode==="carrera")raceGame();
-  if(mode==="contrarreloj")timeSetup();
-  if(mode==="entrenamiento")lessonSetup();
+  ({lluvia:rainGame,carrera:raceGame,contrarreloj:timeSetup,supervivencia:survivalGame,
+    diario:dailyGame,debiles:weakGame,historia:storySetup,entrenamiento:lessonSetup})[modo]?.();
 }
 
-/* Lluvia */
 function rainGame(){
-  newSession("lluvia");
-  let lives=3,caught=0,level=1,words=[],queue=shuffle(WORDS),lastSpawn=0,last=performance.now();
-  shell("Lluvia de palabras","Escribe la palabra marcada en rojo antes de que cruce la línea.",
-    `<div class="rain" id="rain"><div class="deadline">línea</div></div>${typeBox()}`,
-    `<div class="stat"><b class="lives" id="lives">♥♥♥</b><span>vidas</span></div><div class="stat"><b id="level">1</b><span>nivel</span></div>`);
+  newSession("lluvia",ajustes.exactas,rainGame);
+  const t=T(),dif=DIFICULTAD[ajustes.dificultad];
+  let lives=3,caught=0,level=1,words=[],objetivo=null,lastSpawn=0,last=performance.now();
+  const q=cola(t.banco);
+  shell(t.modos.lluvia[0],t.lluviaSub(t.dificultades[ajustes.dificultad]),
+    `<div class="rain" id="rain"><div class="deadline">${esc(t.linea)}</div></div>${typeBox()}`,
+    `<div class="stat"><b class="lives" id="lives">♥♥♥</b><span>${esc(t.vidas)}</span></div><div class="stat"><b id="level">1</b><span>${esc(t.nivel)}</span></div>`);
   const area=$("#rain");
   function spawn(now){
-    if(!queue.length)queue=shuffle(WORDS);
-    const word=words.length===0&&caught===0&&lives===3?"canción":queue.pop();
-    const el=document.createElement("div");el.className="fall";el.dataset.word=word;
-    const item={word,el,x:14+Math.random()*72,y:8,pos:0,speed:30+level*8+Math.random()*10};
-    el.style.left=item.x+"%";area.appendChild(el);words.push(item);lastSpawn=now;paint();
+    let word=q.siguiente(),i=0;
+    while(words.some(w=>w.word===word)&&i++<20)word=q.siguiente();
+    const el=document.createElement("div");el.className="fall";el.dataset.word=word;el.textContent=word;
+    area.appendChild(el);
+    const max=Math.max(8,area.clientWidth-el.offsetWidth-8);
+    const item={word,el,x:8+Math.random()*Math.max(0,max-8),y:8,pos:0,speed:dif.lluvia+(level-1)*dif.sube+Math.random()*8};
+    el.style.left=item.x+"px";words.push(item);lastSpawn=now;
+    if(!objetivo)objetivo=item;paint();
   }
-  function target(){return [...words].sort((a,b)=>b.y-a.y)[0]}
   function paint(){
-    const t=target();
-    words.forEach(w=>{w.el.style.top=w.y+"px";w.el.classList.toggle("target",w===t);w.el.innerHTML=charsHtml(w.word,w.pos)});
-    $("#lives").textContent="♥".repeat(lives)+"♡".repeat(3-lives);$("#level").textContent=level;paintStats();
+    words.forEach(w=>{w.el.style.top=w.y+"px";w.el.classList.toggle("target",w===objetivo);
+      if(w.el.dataset.pos!=String(w.pos)){w.el.dataset.pos=w.pos;w.el.innerHTML=charsHtml(w.word,w.pos)}});
+    const v=$("#lives"),n=$("#level");
+    if(v)v.textContent="♥".repeat(Math.max(0,lives))+"♡".repeat(Math.min(3,3-lives));
+    if(n)n.textContent=level;paintStats();
   }
-  function finish(){if(session.finished)return;session.finished=true;clearWork();result(`${caught} palabras atrapadas · nivel ${level}`)}
   function loop(now){
     if(session?.mode!=="lluvia"||session.finished)return;
-    const dt=Math.min(.05,(now-last)/1000);last=now;
-    if(now-lastSpawn>Math.max(750,1650-level*130)&&words.length<5)spawn(now);
-    words.forEach(w=>w.y+=w.speed*dt);
-    const limit=area.clientHeight-76;
-    const lost=words.filter(w=>w.y>=limit);
-    if(lost.length){lost.forEach(w=>w.el.remove());words=words.filter(w=>!lost.includes(w));lives-=lost.length;if(lives<=0){lives=0;paint();finish();return}}
-    paint();frames.push(requestAnimationFrame(loop));
+    const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+    if(!document.hidden){
+      if(now-lastSpawn>Math.max(750,dif.spawn-(level-1)*120)&&words.length<5)spawn(now);
+      words.forEach(w=>w.y+=w.speed*dt);
+      const lost=words.filter(w=>w.y>=area.clientHeight-76);
+      if(lost.length){
+        lost.forEach(w=>w.el.remove());words=words.filter(w=>!lost.includes(w));lives-=lost.length;
+        if(lost.includes(objetivo))objetivo=[...words].sort((a,b)=>b.y-a.y)[0]||null;
+        if(lives<=0){lives=0;paint();finish(t.lluviaFin(caught,level));return}
+        if(!words.length)spawn(now);
+      }
+      paint();
+    }
+    frames.push(requestAnimationFrame(loop));
   }
   spawn(performance.now());frames.push(requestAnimationFrame(loop));
   capture(ch=>{
-    const t=target();if(!t||session.finished)return;
-    if(register(ch,t.word[t.pos])){
-      t.pos++;
-      if(t.pos>=t.word.length){t.el.remove();words=words.filter(w=>w!==t);caught++;level=1+Math.floor(caught/5);if(!words.length)spawn(performance.now())}
-    }
-    paint();
-  });
-}
-
-/* Carrera */
-function raceGame(){
-  newSession("carrera");
-  const text=RACE_TEXTS[Math.floor(Math.random()*RACE_TEXTS.length)];
-  let pos=0;
-  const rivals=[["Luna",22,"#7b6ca6"],["Lobo",30,"#24735c"],["Viento",38,"#d08a24"]];
-  shell("Carrera de coches","El reloj empieza con tu primera tecla. Tu coche es el rojo.",
-   `<div class="track">
-      <div class="lane"><span class="lane-name">Tú</span><div class="road"><span class="finish"></span><span class="car" id="car-you" style="--car:#c93a32"></span></div></div>
-      ${rivals.map((r,i)=>`<div class="lane"><span class="lane-name">${r[0]}</span><div class="road"><span class="finish"></span><span class="car" id="car-${i}" style="--car:${r[2]}"></span></div></div>`).join("")}
-    </div><div class="race-text" id="raceText"></div>${typeBox()}`);
-  function place(id,p){const el=$(id);if(el)el.style.left=`calc(${Math.min(1,p)*100}% - ${Math.min(1,p)*68}px)`}
-  function paint(){
-    $("#raceText").innerHTML=charsHtml(text,pos);place("#car-you",pos/text.length);
-    rivals.forEach((r,i)=>place("#car-"+i,session.start?elapsed()*r[1]*5/60/text.length:0));
-    paintStats();
-  }
-  paint();every(paint,120);
-  capture(ch=>{
-    if(session.finished)return;
-    if(register(ch,text[pos]))pos++;
-    paint();
-    if(pos>=text.length){
-      session.finished=true;const seconds=elapsed();clearWork();
-      const ahead=rivals.filter(r=>text.length/(r[1]*5/60)<seconds).length;
-      result(`${ahead+1}.º de 4 · ${fmt(seconds)} segundos`);
-    }
-  });
-}
-
-/* Contrarreloj */
-function timeSetup(){
-  session=null;
-  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">← Modos</button>
-  <h1 class="title">Contrarreloj</h1><p class="subtitle">Elige cuánto quieres correr. El tiempo empieza con tu primera tecla.</p>
-  <div class="choices">${[30,60,90].map(n=>`<button class="choice" type="button" data-seconds="${n}"><b>${n} segundos</b><span>${n===30?"Un empujón corto.":n===60?"La medida clásica.":"Para encontrar tu ritmo."}</span></button>`).join("")}</div></section>`;
-  $("#back").onclick=home;
-  document.querySelectorAll("[data-seconds]").forEach(b=>b.onclick=()=>timeGame(+b.dataset.seconds));
-}
-function timeGame(seconds){
-  newSession("contrarreloj");
-  let queue=shuffle(WORDS),pos=0,done=0,left=seconds;
-  shell("Contrarreloj",`${seconds} segundos de palabras reales.`,
-   `<div class="progress"><i id="bar"></i></div><div class="big-word"><div class="word" id="currentWord"></div><div class="next-words" id="nextWords"></div></div>${typeBox()}`,
-   `<div class="stat"><b id="clock">${seconds}</b><span>segundos</span></div>`);
-  function paint(){
-    $("#currentWord").innerHTML=charsHtml(queue[0],pos);
-    $("#nextWords").textContent=queue.slice(1,5).join("   ");
-    $("#clock").textContent=Math.ceil(left);$("#bar").style.width=(left/seconds*100)+"%";paintStats();
-  }
-  paint();
-  every(()=>{
-    if(!session.start||session.finished)return;
-    left=Math.max(0,seconds-elapsed());paint();
-    if(left<=0){session.finished=true;clearWork();result(`${done} palabras completas en ${seconds} segundos`)}
-  },100);
-  capture(ch=>{
-    if(session.finished)return;
-    if(register(ch,queue[0][pos])){
-      pos++;
-      if(pos>=queue[0].length){queue.shift();if(queue.length<8)queue.push(...shuffle(WORDS));pos=0;done++}
-    }
-    paint();
-  });
-}
-
-/* Entrenamiento */
-function lessonSetup(){
-  session=null;
-  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">← Modos</button>
-  <h1 class="title">Entrenamiento por teclas</h1><p class="subtitle">Lecciones cortas, solo palabras de verdad. La tecla siguiente se marca en rojo.</p>
-  <div class="choices lessons">${LESSONS.map(l=>`<button class="choice" type="button" data-lesson="${l.id}"><b>${esc(l.name)}</b><span>${esc(l.desc)}</span></button>`).join("")}</div></section>`;
-  $("#back").onclick=home;
-  document.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>lessonGame(LESSONS.find(l=>l.id===b.dataset.lesson)));
-}
-function lessonGame(lesson){
-  newSession("entrenamiento",lesson.exact?true:exactAccents);
-  let index=0,pos=0;
-  const rows=["qwertyuiop","asdfghjklñ","zxcvbnm"];
-  shell(lesson.name,lesson.desc,
-   `<div class="progress"><i id="bar"></i></div>
-    <div class="big-word"><div class="word" id="currentWord"></div><div class="next-words" id="nextWords"></div></div>
-    <div class="keyboard" aria-hidden="true">${rows.map(r=>`<div class="krow">${[...r].map(k=>`<span class="key" data-key="${k}">${k}</span>`).join("")}</div>`).join("")}</div>
-    <p class="finger" id="finger"></p>${typeBox()}`,
-   `<div class="stat"><b id="count">1/${lesson.words.length}</b><span>palabra</span></div>`);
-  function paint(){
-    const word=lesson.words[index],ch=word[pos],base=baseChar(ch).toLowerCase();
-    $("#currentWord").innerHTML=charsHtml(word,pos);
-    $("#nextWords").textContent=lesson.words.slice(index+1,index+4).join("   ");
-    $("#count").textContent=`${index+1}/${lesson.words.length}`;
-    $("#bar").style.width=((index+pos/word.length)/lesson.words.length*100)+"%";
-    document.querySelectorAll(".key").forEach(k=>k.classList.toggle("active",k.dataset.key===(ch==="ñ"?"ñ":base)));
-    const accented=ch!==base&&ch!=="ñ";
-    $("#finger").textContent=accented?`Tilde y luego ${base.toUpperCase()} · ${FINGERS[base]||""}`:`${ch.toUpperCase()} · ${FINGERS[ch]||FINGERS[base]||""}`;
-    paintStats();
-  }
-  paint();
-  capture(ch=>{
-    if(session.finished)return;
-    const word=lesson.words[index];
-    if(register(ch,word[pos])){
-      pos++;
-      if(pos>=word.length){
-        index++;pos=0;
-        if(index>=lesson.words.length){session.finished=true;clearWork();result(`Lección «${lesson.name}» completa`);return}
+    const o=objetivo;if(!o||session.finished)return;
+    if(register(ch,o.word[o.pos])){
+      o.pos++;
+      if(o.pos>=o.word.length){
+        o.el.remove();words=words.filter(w=>w!==o);caught++;level=1+Math.floor(caught/5);
+        objetivo=[...words].sort((a,b)=>b.y-a.y)[0]||null;
+        if(!words.length)spawn(performance.now());
       }
     }
     paint();
   });
 }
+function raceGame(){
+  newSession("carrera",ajustes.exactas,raceGame);
+  const t=T(),dif=DIFICULTAD[ajustes.dificultad];
+  const text=t.carreraTextos[Math.floor(Math.random()*t.carreraTextos.length)];
+  let pos=0;
+  const rivals=t.rivales.map((n,i)=>[n,dif.rivales[i],["#7b6ca6","#24735c","#d08a24"][i]]);
+  shell(t.modos.carrera[0],t.carreraSub(t.dificultades[ajustes.dificultad]),
+   `<div class="track">
+      <div class="lane"><span class="lane-name">${esc(t.tu)}</span><div class="road"><span class="finish"></span><span class="car" id="car-you" style="--car:#c7372f"></span></div></div>
+      ${rivals.map((r,i)=>`<div class="lane"><span class="lane-name">${esc(r[0])}</span><div class="road"><span class="finish"></span><span class="car" id="car-${i}" style="--car:${r[2]}"></span></div></div>`).join("")}
+    </div><div class="texto" id="raceText"></div>${typeBox()}`);
+  const place=(id,p)=>{const el=$(id);if(el)el.style.left=`calc(${Math.min(1,p)*100}% - ${Math.min(1,p)*68}px)`};
+  function paint(){
+    const el=$("#raceText");if(!el)return;
+    el.innerHTML=charsHtml(text,pos);place("#car-you",pos/text.length);
+    rivals.forEach((r,i)=>place("#car-"+i,session.startedAt?elapsed()*r[1]*5/60/text.length:0));
+    paintStats();
+  }
+  paint();every(paint,120);
+  capture(ch=>{
+    if(session.finished||pos>=text.length)return;
+    if(register(ch,text[pos]))pos++;
+    paint();
+    if(pos>=text.length){
+      const s=elapsed(),ahead=rivals.filter(r=>text.length/(r[1]*5/60)<s).length;
+      finish(t.carreraFin(ahead+1,fmt(s)));
+    }
+  });
+}
+function timeSetup(){
+  session=null;const t=T();
+  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">${esc(t.volver)}</button>
+  <h1 class="title">${esc(t.tiempoTitulo)}</h1><p class="subtitle">${esc(t.tiempoSub)}</p>
+  <div class="choices">${[30,60,90].map(n=>`<button class="choice" type="button" data-seconds="${n}"><b>${esc(t.segundosDe(n))}</b><span>${esc(t.tiempos[n])}</span></button>`).join("")}</div></section>`;
+  $("#back").onclick=home;
+  document.querySelectorAll("[data-seconds]").forEach(b=>b.onclick=()=>timeGame(+b.dataset.seconds));
+}
+function timeGame(seconds){
+  newSession("contrarreloj",ajustes.exactas,()=>timeGame(seconds));
+  const t=T(),q=cola(t.banco);let actual=q.siguiente(),pos=0,done=0;
+  shell(t.tiempoTitulo,t.tiempoJuego(seconds),
+   `<div class="progress"><i id="bar"></i></div><div class="big-word"><div class="word" id="currentWord"></div><div class="next-words" id="nextWords"></div></div>${typeBox()}`,
+   `<div class="stat"><b id="clock">${seconds}</b><span>${esc(t.segundos)}</span></div>`);
+  const queda=()=>session.startedAt?Math.max(0,seconds-elapsed()):seconds;
+  function paint(){
+    if(!$("#currentWord"))return;
+    $("#currentWord").innerHTML=charsHtml(actual,pos);$("#currentWord").dataset.word=actual;
+    $("#nextWords").textContent=q.mira(4).join("   ");
+    $("#clock").textContent=Math.ceil(queda());
+    $("#bar").style.width=(queda()/seconds*100)+"%";paintStats();
+  }
+  const cerrar=()=>finish(t.tiempoFin(done,seconds));
+  paint();
+  every(()=>{if(!session.startedAt||session.finished)return;if(queda()<=0)cerrar();else paint()},80);
+  capture(ch=>{
+    if(session.finished)return;
+    if(session.startedAt&&queda()<=0){cerrar();return}
+    if(register(ch,actual[pos])){pos++;if(pos>=actual.length){actual=q.siguiente();pos=0;done++}}
+    paint();
+  });
+}
+function survivalGame(){
+  newSession("supervivencia",ajustes.exactas,survivalGame);
+  const t=T(),dif=DIFICULTAD[ajustes.dificultad],q=cola(t.banco);
+  let actual=q.siguiente(),pos=0,done=0,desde=0;
+  const margen=()=>Math.max(dif.min,dif.sup+actual.length*.22-done*.32);
+  shell(t.modos.supervivencia[0],t.supSub(t.dificultades[ajustes.dificultad]),
+   `<div class="progress"><i id="bar"></i></div><div class="big-word"><div class="word" id="currentWord"></div><div class="next-words" id="nextWords"></div></div>${typeBox()}`,
+   `<div class="stat"><b id="clock">—</b><span>${esc(t.segundos)}</span></div><div class="stat"><b id="done">0</b><span>${esc(t.palabras)}</span></div>`);
+  const queda=()=>session.startedAt?Math.max(0,margen()-(elapsed()-desde)):margen();
+  function paint(){
+    if(!$("#currentWord"))return;
+    $("#currentWord").innerHTML=charsHtml(actual,pos);$("#currentWord").dataset.word=actual;
+    $("#nextWords").textContent=q.mira(3).join("   ");
+    $("#clock").textContent=fmt(queda());$("#done").textContent=done;
+    $("#bar").style.width=(queda()/margen()*100)+"%";paintStats();
+  }
+  const cerrar=()=>finish(t.supFin(done));
+  paint();
+  every(()=>{if(!session.startedAt||session.finished)return;if(queda()<=0)cerrar();else paint()},60);
+  capture(ch=>{
+    if(session.finished)return;
+    if(session.startedAt&&queda()<=0){cerrar();return}
+    if(register(ch,actual[pos])){pos++;if(pos>=actual.length){done++;actual=q.siguiente();pos=0;desde=elapsed()}}
+    paint();
+  });
+}
+function sequenceGame({mode,title,subtitle,words,detail,exact=ajustes.exactas,replay,teclado=false,aviso=""}){
+  newSession(mode,exact,replay);
+  const t=T();let index=0,pos=0;
+  shell(title,subtitle,
+   `${aviso?`<p class="aviso">${esc(aviso)}</p>`:""}<div class="progress"><i id="bar"></i></div>
+    <div class="big-word"><div class="word" id="currentWord"></div><div class="next-words" id="nextWords"></div></div>
+    ${teclado?`<div class="keyboard" aria-hidden="true">${t.filas.map(r=>`<div class="krow">${[...r].map(k=>`<span class="key" data-key="${k}">${k}</span>`).join("")}</div>`).join("")}</div><p class="finger" id="finger"></p>`:""}
+    ${typeBox()}`,
+   `<div class="stat"><b id="count">1/${words.length}</b><span>${esc(t.palabra)}</span></div>`);
+  function paint(){
+    const word=words[index];if(!word||!$("#currentWord"))return;
+    const ch=word[pos],base=baseChar(ch);
+    $("#currentWord").innerHTML=charsHtml(word,pos);$("#currentWord").dataset.word=word;
+    $("#nextWords").textContent=words.slice(index+1,index+4).join("   ");
+    $("#count").textContent=`${index+1}/${words.length}`;
+    $("#bar").style.width=((index+pos/word.length)/words.length*100)+"%";
+    if(teclado){
+      document.querySelectorAll(".key").forEach(k=>k.classList.toggle("active",k.dataset.key===base));
+      $("#finger").textContent=ch!==base&&session.exact?t.tildeLuego(base.toUpperCase(),t.dedos[base]||""):`${ch.toUpperCase()}, ${t.dedos[base]||""}`;
+    }
+    paintStats();
+  }
+  paint();
+  capture(ch=>{
+    if(session.finished)return;
+    const word=words[index];
+    if(register(ch,word[pos])){
+      pos++;
+      if(pos>=word.length){index++;pos=0;if(index>=words.length){finish(detail);return}}
+    }
+    paint();
+  });
+}
+function dailyGame(){
+  const t=IDIOMAS[ajustes.idioma],d=diaMadrid();
+  const rng=rngSemilla(`escribe-rapido:${ajustes.idioma}:${d.clave}`);
+  sequenceGame({mode:"diario",title:t.modos.diario[0],subtitle:t.diarioSub(d.bonita),
+    words:baraja(t.banco,rng).slice(0,20),detail:t.diarioFin(d.bonita),replay:dailyGame});
+}
+function weakGame(){
+  const t=IDIOMAS[ajustes.idioma],lang=ajustes.idioma;
+  const debiles=teclasDebiles(lang,5);
+  const total=Object.values(progreso[lang].teclas).reduce((n,x)=>n+x.err,0);
+  if(!debiles.length||total<3){
+    sequenceGame({mode:"debiles",title:t.modos.debiles[0],subtitle:t.debilesNueva,aviso:t.debilesAviso,
+      words:baraja(t.banco).slice(0,12),detail:t.debilesFinGeneral,replay:weakGame,teclado:true});
+    return;
+  }
+  const elegidas=baraja(t.banco.filter(w=>[...w].some(c=>debiles.includes(baseChar(c))))).slice(0,12);
+  while(elegidas.length<12)elegidas.push(baraja(t.banco).find(w=>!elegidas.includes(w)));
+  const letras=debiles.map(k=>k.toUpperCase());
+  sequenceGame({mode:"debiles",title:t.modos.debiles[0],subtitle:t.debilesSub(letras),
+    words:elegidas,detail:t.debilesFin(letras),replay:weakGame,teclado:true});
+}
+function lessonSetup(){
+  session=null;const t=T();
+  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">${esc(t.volver)}</button>
+  <h1 class="title">${esc(t.leccionesTitulo)}</h1><p class="subtitle">${esc(t.leccionesSub)}</p>
+  <div class="choices lessons">${t.lecciones.map(l=>`<button class="choice" type="button" data-lesson="${l.id}"><b>${esc(l.name)}</b><span>${esc(l.desc)}</span></button>`).join("")}</div></section>`;
+  $("#back").onclick=home;
+  document.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>lessonGame(t.lecciones.find(l=>l.id===b.dataset.lesson)));
+}
+function lessonGame(lesson){
+  const t=IDIOMAS[ajustes.idioma];
+  sequenceGame({mode:"entrenamiento",title:lesson.name,subtitle:lesson.desc,words:lesson.words,
+    detail:t.leccionFin(lesson.name),exact:lesson.exact?true:ajustes.exactas,
+    replay:()=>lessonGame(lesson),teclado:true});
+}
+function storySetup(){
+  session=null;const t=T();
+  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">${esc(t.volver)}</button>
+  <h1 class="title">${esc(t.historiaTitulo)}</h1><p class="subtitle">${esc(t.historiaSub)}</p>
+  <div class="choices">${Object.entries(t.largos).map(([id,o])=>`<button class="choice" type="button" data-largo="${id}"><b>${esc(o[0])}</b><span>${esc(o[1])}</span></button>`).join("")}</div></section>`;
+  $("#back").onclick=home;
+  document.querySelectorAll("[data-largo]").forEach(b=>b.onclick=()=>storyGame(b.dataset.largo));
+}
+function storyGame(largo){
+  newSession("historia",ajustes.exactas,()=>storyGame(largo));
+  const t=T(),text=t.historias[largo][Math.floor(Math.random()*t.historias[largo].length)];
+  let pos=0;
+  shell(t.historiaTitulo,t.historiaJuego(t.largos[largo][0]),
+   `<div class="progress"><i id="bar"></i></div><div class="texto" id="storyText"></div>${typeBox()}`);
+  function paint(){
+    if(!$("#storyText"))return;
+    $("#storyText").innerHTML=charsHtml(text,pos);
+    $("#bar").style.width=(pos/text.length*100)+"%";paintStats();
+  }
+  paint();
+  capture(ch=>{
+    if(session.finished||pos>=text.length)return;
+    if(register(ch,text[pos]))pos++;
+    paint();
+    if(pos>=text.length)finish(t.historiaFin(t.largos[largo][0],fmt(elapsed())));
+  });
+}
 
-/* Resultado y ranking */
+async function posicionEn(modo,lang,vel,pre){
+  const q=new URLSearchParams({select:"id",mode:`eq.${modo}`,language:`eq.${lang}`,limit:"1",
+    or:`(wpm.gt.${vel},and(wpm.eq.${vel},accuracy.gt.${pre}))`});
+  if(modo==="diario"){const d=diaMadrid();q.append("created_at",`gte.${d.desde.toISOString()}`);q.append("created_at",`lt.${d.hasta.toISOString()}`)}
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/typing_ranking?${q}`,{headers:{...cabeceras,Prefer:"count=exact"}});
+  if(!r.ok)return null;
+  const n=Number((r.headers.get("content-range")||"").split("/")[1]);
+  return Number.isFinite(n)?n+1:null;
+}
 function result(detail){
+  const t=T(),modo=session.mode,lang=session.lang,replay=session.replay,p=progreso[lang];
   const finalWpm=Math.round(wpm()*100)/100,finalAcc=Math.round(accuracy()*100)/100;
-  const valid=session.correct>0&&finalWpm>=1&&finalWpm<=200&&finalAcc>=50;
-  const mode=session.mode;
-  let nickname="";try{nickname=localStorage.getItem("escribe-rapido-apodo")||""}catch(e){}
+  const valid=session.correct>0&&finalWpm>=1&&finalWpm<=200&&finalAcc>=50&&finalAcc<=100;
+  const anterior=p.mejores[modo],esRecord=valid&&(!anterior||finalWpm>anterior.wpm);
+  p.partidas++;
+  if(esRecord)p.mejores[modo]={wpm:finalWpm,accuracy:finalAcc,fecha:new Date().toISOString()};
+  guardaProgreso();
+  const fallos=Object.entries(session.fallos).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>k.toUpperCase());
+  const siguiente=session.correct===0?t.sinTeclas:fallos.length?t.frenaron(fallos):finalAcc>=98?t.cirujano:t.repetirConsejo;
+  const nickname=almacen.texto("escribe-rapido-apodo");
   app.innerHTML=`<section class="panel"><div class="result">
-    <div class="mark">完</div><h2>Partida terminada</h2><p class="subtitle">${esc(MODES[mode])} · ${esc(detail)}</p>
+    <div class="tecla-fin" aria-hidden="true">${esc(t.teclaLogo)}</div><h2>${esc(t.fin)}</h2>
+    <p class="subtitle" style="margin-inline:auto">${esc(nombreModo(modo,lang))} · ${esc(ETIQUETA_IDIOMA[lang])}. ${esc(detail)}.</p>
+    ${esRecord?`<p class="record">${esc(t.record)}</p>`:""}
     <div class="result-grid">
-      <div><b>${fmt(finalWpm)}</b><span>palabras por minuto</span></div>
-      <div><b>${fmt(finalAcc)}%</b><span>precisión</span></div>
-      <div><b>${session.errors}</b><span>errores</span></div>
+      <div><b>${fmt(finalWpm)}</b><span>${esc(t.palabrasPorMinuto)}</span></div>
+      <div><b>${fmt(finalAcc)}%</b><span>${esc(t.precision)}</span></div>
+      <div><b>${session.errors}</b><span>${esc(t.errores)}</span></div>
+      <div><b>${session.bestStreak}</b><span>${esc(t.racha)}</span></div>
     </div>
-    ${valid?`<div class="save"><label for="nickname">Tu apodo para el ranking</label>
-      <div class="save-row"><input id="nickname" maxlength="20" autocomplete="nickname" value="${esc(nickname)}" placeholder="Por ejemplo, Lobo">
-      <button class="primary" id="saveScore" type="button">Guardar en el ranking</button></div>
-      <p class="status" id="saveStatus">Sin correo ni contraseña. Solo se guardan apodo, modo, velocidad y precisión.</p></div>`
-    :`<p class="status bad">Esta marca no entra en el ranking: hace falta al menos 50% de precisión y una velocidad entre 1 y 200 palabras por minuto.</p>`}
-    <div class="actions"><button class="secondary" id="again" type="button">Jugar otra vez</button>
-    <button class="secondary" id="seeRanking" type="button">Ver el ranking</button>
-    <button class="secondary" id="goHome" type="button">Modos</button></div>
+    <p class="siguiente">${esc(siguiente)}</p>
+    ${valid?`<div class="save"><label for="nickname">${esc(t.nombre)}</label>
+      <div class="save-row"><input id="nickname" maxlength="20" autocomplete="nickname" value="${esc(nickname)}" placeholder="${esc(t.nombreEjemplo)}">
+      <button class="primary" id="saveScore" type="button">${esc(t.guardar)}</button></div>
+      <p class="status" id="saveStatus" role="status">${esc(t.guardarNota)}</p></div>`
+    :`<p class="status bad">${esc(t.noEntra)}</p>`}
+    <div class="actions"><button class="primary" id="again" type="button">${esc(t.otraVez)}</button>
+    ${fallos.length&&modo!=="debiles"?`<button class="secondary" id="goWeak" type="button">${esc(t.domar)}</button>`:""}
+    <button class="secondary" id="seeRanking" type="button">${esc(t.verRanking)}</button>
+    <button class="secondary" id="goHome" type="button">${esc(t.modosBtn)}</button></div>
   </div></section>`;
-  $("#again").onclick=()=>startMode(mode);
-  $("#seeRanking").onclick=()=>ranking(mode);
+  $("#again").onclick=()=>replay?replay():startMode(modo);
+  $("#seeRanking").onclick=()=>ranking(modo);
   $("#goHome").onclick=home;
+  const w=$("#goWeak");if(w)w.onclick=weakGame;
   if(!valid)return;
   $("#saveScore").onclick=async()=>{
     if(session.saving||session.saved)return;
     const input=$("#nickname"),button=$("#saveScore"),status=$("#saveStatus");
     const nick=input.value.trim().replace(/\s+/g," ");
-    if(nick.length<2||nick.length>20){status.className="status bad";status.textContent="Pon un apodo de 2 a 20 caracteres.";input.focus();return}
-    session.saving=true;button.disabled=true;input.disabled=true;button.textContent="Guardando…";
-    status.className="status";status.textContent="Enviando tu marca…";
+    if([...nick].length<2||[...nick].length>20){
+      status.className="status bad";status.textContent=t.apodoMal;input.focus();return;
+    }
+    session.saving=true;button.disabled=true;input.disabled=true;button.textContent=t.guardando;
+    status.className="status";status.textContent=t.enviando;
     try{
       const r=await fetch(`${SUPABASE_URL}/rest/v1/typing_ranking`,{
         method:"POST",
-        headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:`Bearer ${SUPABASE_PUBLIC_KEY}`,"Content-Type":"application/json",Prefer:"return=minimal"},
-        body:JSON.stringify({nickname:nick,mode,wpm:finalWpm,accuracy:finalAcc})
+        headers:{...cabeceras,"Content-Type":"application/json",Prefer:"return=minimal"},
+        body:JSON.stringify({nickname:nick,mode:modo,language:lang,wpm:finalWpm,accuracy:finalAcc})
       });
       if(!r.ok)throw new Error("save");
-      session.saved=true;try{localStorage.setItem("escribe-rapido-apodo",nick)}catch(e){}
-      button.textContent="Guardado";status.className="status ok";status.textContent="Tu marca ya está en el ranking compartido.";
+      session.saved=true;almacen.ponTexto("escribe-rapido-apodo",nick);cache.clear();
+      button.textContent=t.guardado;
+      let puesto=null;try{puesto=await posicionEn(modo,lang,finalWpm,finalAcc)}catch(e){}
+      status.className="status ok";
+      status.textContent=puesto?t.puesto(puesto,nombreModo(modo,lang),modo==="diario"):t.guardadoOk;
     }catch(e){
-      session.saving=false;button.disabled=false;input.disabled=false;button.textContent="Guardar en el ranking";
-      status.className="status bad";status.textContent="No se pudo guardar ahora. Revisa la conexión e inténtalo otra vez.";
+      session.saving=false;button.disabled=false;input.disabled=false;button.textContent=t.guardar;
+      status.className="status bad";status.textContent=t.guardarFallo;
     }
   };
 }
-async function ranking(mode="lluvia"){
-  clearWork();session=null;
-  app.innerHTML=`<section class="panel"><button class="back" id="back" type="button">← Modos</button>
-  <h1 class="title">Ranking compartido</h1><p class="subtitle">Las mejores marcas de todas las personas, por velocidad y precisión.</p>
-  <div class="tabs" role="tablist">${Object.entries(MODES).map(([id,name])=>`<button class="tab" role="tab" aria-selected="${id===mode}" data-rank="${id}" type="button">${name}</button>`).join("")}</div>
-  <div id="rankBody"><div class="empty">Cargando marcas…</div></div></section>`;
-  $("#back").onclick=home;
-  document.querySelectorAll("[data-rank]").forEach(b=>b.onclick=()=>ranking(b.dataset.rank));
-  try{
-    const q=new URLSearchParams({select:"nickname,mode,wpm,accuracy,created_at",mode:`eq.${mode}`,order:"wpm.desc,accuracy.desc",limit:"20"});
-    const r=await fetch(`${SUPABASE_URL}/rest/v1/typing_ranking?${q}`,{
-      headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:`Bearer ${SUPABASE_PUBLIC_KEY}`}
-    });
-    if(!r.ok)throw new Error("load");
-    const rows=await r.json();
-    const body=$("#rankBody");if(!body)return;
-    if(!rows.length){
-      body.innerHTML=`<div class="empty"><b>Todavía no hay puntuaciones</b>Este modo está vacío de verdad. Juega una partida y sé la primera persona en aparecer.<div class="actions"><button class="primary" id="playMode" type="button">Jugar a ${esc(MODES[mode])}</button></div></div>`;
-      $("#playMode").onclick=()=>startMode(mode);return;
-    }
-    body.innerHTML=`<div class="rank-list">${rows.map((x,i)=>`<div class="rank-row">
-      <span class="place">${i+1}</span><span class="nick">${esc(x.nickname)}</span>
-      <span class="score"><b>${fmt(x.wpm)}</b><span>palabras/min</span></span>
-      <span class="score accuracy"><b>${fmt(x.accuracy)}%</b><span>precisión</span></span></div>`).join("")}</div>`;
-  }catch(e){
-    const body=$("#rankBody");
-    if(body)body.innerHTML=`<div class="empty"><b>No pudimos cargar el ranking</b>El juego sigue funcionando. Revisa la conexión y vuelve a intentarlo.<div class="actions"><button class="primary" id="retry" type="button">Intentarlo otra vez</button></div></div>`;
-    const retry=$("#retry");if(retry)retry.onclick=()=>ranking(mode);
-  }
-}
 $("#brand").onclick=home;
 $("#navRanking").onclick=()=>ranking("lluvia");
+document.querySelectorAll("[data-idioma]").forEach(b=>b.onclick=()=>{
+  if(ajustes.idioma===b.dataset.idioma)return;
+  ajustes.idioma=b.dataset.idioma;guardaAjustes();cache.clear();
+  home(); /* cambiar de idioma vuelve a modos: una partida nunca se mezcla */
+});
+aplicaIdioma();
 home();
 </script>
 </body>
